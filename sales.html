@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmBase — Sales</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2d7a1f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --page-bg:#eef3eb; --sidebar-bg:#ffffff; --card-bg:#ffffff;
+      --green:#2d7a1f; --green-dark:#1a4a0f; --green-light:#eef6eb;
+      --gold:#c8a84b; --gold-dark:#9a7a20; --gold-pale:#fdf6e3;
+      --blue:#4f6ef7; --blue-pale:#eef0ff;
+      --purple:#8b5cf6; --purple-pale:#f3f0ff;
+      --orange:#f59e0b; --orange-pale:#fff8ee;
+      --red:#ef4444; --red-pale:#fff0f0;
+      --text-1:#111827; --text-2:#6b7280; --text-3:#9ca3af;
+      --border:#f0f0f0;
+      --shadow:0 2px 12px rgba(0,0,0,0.06); --shadow-md:0 6px 24px rgba(0,0,0,0.09);
+      --radius:18px; --radius-sm:12px;
+      --sidebar-w:230px; --header-h:64px;
+    }
+    html, body { height:100%; font-family:'DM Sans', sans-serif; background:var(--page-bg); color:var(--text-1); }
+    button { cursor:pointer; font-family:inherit; }
+    a { text-decoration:none; color:inherit; }
+
+    .shell { display:flex; min-height:100vh; }
+
+    .sidebar { width:var(--sidebar-w); background:var(--sidebar-bg); flex-shrink:0; display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:200; border-right:1px solid var(--border); transition:transform 0.25s ease; }
+    .sb-logo { height:var(--header-h); display:flex; align-items:center; padding:0 20px; gap:10px; border-bottom:1px solid var(--border); }
+    .sb-logo-mark { width:34px; height:34px; background:linear-gradient(135deg,var(--green),var(--green-dark)); border-radius:9px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:0.9rem; background-size:cover; background-position:center; flex-shrink:0; }
+    .sb-logo-text { font-family:'Playfair Display', serif; font-size:1.05rem; font-weight:700; color:var(--text-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sb-logo-text span { color:var(--green); }
+    .sb-nav { flex:1; padding:16px 12px; overflow-y:auto; }
+    .sb-section { font-size:0.62rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-3); padding:4px 10px 8px; margin-top:8px; }
+    .sb-item { display:flex; align-items:center; gap:12px; padding:0 12px; height:42px; border-radius:10px; color:var(--text-2); font-size:0.875rem; font-weight:500; border:none; background:none; width:100%; text-align:left; transition:all 0.15s; margin-bottom:2px; }
+    .sb-item:hover { background:var(--page-bg); color:var(--text-1); }
+    .sb-item.active { background:var(--green-light); color:var(--green); font-weight:700; }
+    .sb-item .icon { width:20px; text-align:center; font-size:0.9rem; flex-shrink:0; }
+    .sb-bottom { padding:12px; border-top:1px solid var(--border); }
+    .sb-user { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:var(--page-bg); }
+    .avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--green),var(--green-dark)); display:flex; align-items:center; justify-content:center; font-size:0.72rem; font-weight:700; color:#fff; flex-shrink:0; }
+    .sb-user-info { flex:1; min-width:0; }
+    .sb-user-name { font-size:0.82rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sb-user-role { font-size:0.7rem; color:var(--text-3); }
+
+    .body { margin-left:var(--sidebar-w); flex:1; display:flex; min-width:0; flex-direction:column; }
+    .topbar { height:var(--header-h); background:transparent; display:flex; align-items:center; padding:0 24px; gap:14px; position:sticky; top:0; z-index:100; }
+    .menu-btn { display:none; width:38px; height:38px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); align-items:center; justify-content:center; color:var(--text-2); }
+    .topbar h1 { font-family:'Playfair Display', serif; font-size:1.1rem; font-weight:700; color:var(--text-1); flex:1; }
+    .topbar h1 .badge-tag { font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; background:var(--gold-pale); color:var(--gold-dark); padding:3px 10px; border-radius:20px; margin-left:8px; vertical-align:middle; }
+    .search-bar { display:flex; align-items:center; gap:8px; background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:0 14px; height:38px; flex:1; max-width:340px; box-shadow:var(--shadow); }
+    .search-bar input { border:none; outline:none; font-family:'DM Sans', sans-serif; font-size:0.85rem; color:var(--text-1); background:transparent; flex:1; }
+    .search-bar i { color:var(--text-3); font-size:0.8rem; }
+    .topbar-right { display:flex; align-items:center; gap:10px; margin-left:auto; }
+    .icon-btn { width:38px; height:38px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); display:flex; align-items:center; justify-content:center; color:var(--text-2); font-size:0.88rem; box-shadow:var(--shadow); transition:all 0.15s; }
+    .icon-btn:hover { border-color:var(--green); color:var(--green); }
+    .avatar-lg { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--green),var(--green-dark)); display:flex; align-items:center; justify-content:center; font-size:0.78rem; font-weight:700; color:#fff; }
+
+    .page { padding:0 24px 40px; flex:1; }
+    .page-head { margin:8px 0 22px; }
+    .page-head h2 { font-family:'Playfair Display', serif; font-size:1.5rem; font-weight:700; color:var(--text-1); }
+    .page-head h2 span { color:var(--gold-dark); }
+    .page-head p { font-size:0.8rem; color:var(--text-2); margin-top:3px; }
+
+    .card { background:var(--card-bg); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid rgba(0,0,0,0.04); }
+    .form-card { padding:28px; max-width:680px; }
+    .section-header { display:flex; align-items:center; gap:8px; margin:18px 0 12px; }
+    .section-header .dot { width:8px; height:8px; background:var(--gold); border-radius:50%; }
+    .section-header h3 { font-size:0.7rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold-dark); }
+    .divider { height:1px; background:var(--border); margin:18px 0; }
+    .field-group { margin-bottom:14px; }
+    .field-label { display:block; font-size:0.72rem; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; color:var(--text-2); margin-bottom:6px; }
+    .field-label .req { color:var(--red); }
+    .field-input { width:100%; padding:10px 13px; border:1.5px solid var(--border); border-radius:10px; font-family:'DM Sans', sans-serif; font-size:0.875rem; color:var(--text-1); background:var(--card-bg); outline:none; transition:border-color 0.15s; }
+    .field-input:focus { border-color:var(--green); }
+    textarea.field-input { resize:vertical; min-height:60px; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:480px) { .two-col { grid-template-columns:1fr; } }
+
+    .total-display { background:linear-gradient(135deg, var(--green), var(--green-dark)); color:#fff; border-radius:14px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; margin:14px 0 6px; }
+    .total-display .label { font-size:0.72rem; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; opacity:0.75; }
+    .total-display .value { font-family:'Playfair Display', serif; font-size:1.4rem; font-weight:700; color:var(--gold); }
+
+    .btn-primary { width:100%; padding:14px; background:var(--green); color:#fff; border:none; border-radius:12px; font-family:'DM Sans', sans-serif; font-size:0.95rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; transition:all 0.15s; }
+    .btn-primary:hover:not(:disabled) { opacity:0.92; transform:translateY(-1px); }
+    .btn-primary:disabled { opacity:0.6; cursor:not-allowed; }
+    .form-message { display:none; padding:11px 14px; border-radius:10px; font-size:0.83rem; margin-bottom:14px; }
+    .form-message.error { display:block; background:var(--red-pale); color:var(--red); border:1px solid #ffcdd2; }
+
+    .confirm-card { display:none; padding:48px 28px; text-align:center; max-width:520px; margin:0 auto; }
+    .confirm-card.visible { display:block; }
+    .confirm-icon { font-size:3rem; margin-bottom:12px; }
+    .confirm-card h2 { font-family:'Playfair Display', serif; font-size:1.6rem; color:var(--gold-dark); margin-bottom:6px; }
+
+    .bottom-nav { display:none; position:fixed; bottom:0; left:0; right:0; height:62px; background:var(--card-bg); border-top:1px solid var(--border); z-index:300; box-shadow:0 -4px 20px rgba(0,0,0,0.06); }
+    .bnav-inner { display:flex; height:100%; }
+    .bnav-btn { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:none; background:none; color:var(--text-3); font-size:0.58rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; }
+    .bnav-btn.active { color:var(--green); }
+    .bnav-btn i { font-size:1.05rem; }
+    .sidebar-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.35); z-index:190; }
+
+    .toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(80px); transition:transform 0.3s; background:var(--text-1); color:#fff; padding:9px 20px; border-radius:30px; font-size:0.8rem; font-weight:600; z-index:999; box-shadow:var(--shadow-md); }
+    .toast.show { transform:translateX(-50%) translateY(0); }
+    @media (min-width:769px) { .toast { bottom:24px; } }
+
+    /* HISTORY TABLE — used by sales / collection pages for full CRUD */
+    .history-card { padding:20px 24px; max-width:920px; margin-top:18px; }
+    .history-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:8px; }
+    .history-head h3 { font-family:'Playfair Display', serif; font-size:1.1rem; font-weight:700; color:var(--text-1); }
+    .history-head .count-pill { font-size:0.7rem; font-weight:700; color:var(--gold-dark); background:var(--gold-pale); padding:3px 10px; border-radius:20px; }
+    .history-table-wrap { overflow-x:auto; }
+    .history-table { width:100%; border-collapse:collapse; font-size:0.84rem; min-width:560px; }
+    .history-table th { text-align:left; font-size:0.66rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-3); padding:10px 12px; border-bottom:1px solid var(--border); white-space:nowrap; }
+    .history-table td { padding:11px 12px; border-bottom:1px solid var(--border); color:var(--text-1); vertical-align:middle; }
+    .history-table tr:last-child td { border-bottom:none; }
+    .history-table tr:hover td { background:var(--page-bg); }
+    .row-actions { display:flex; gap:6px; justify-content:flex-end; }
+    .row-btn { width:30px; height:30px; border-radius:8px; border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; font-size:0.78rem; transition:all 0.15s; }
+    .row-btn-edit { background:var(--blue-pale); color:var(--blue-dark); }
+    .row-btn-edit:hover { background:#dee3ff; }
+    .row-btn-del { background:var(--red-pale); color:var(--red); }
+    .row-btn-del:hover { background:#ffd6d6; }
+    .empty-row td { text-align:center; padding:28px 12px; color:var(--text-3); }
+    .editing-banner { background:var(--blue-pale); color:var(--blue-dark); border:1px solid #c7d2fe; border-radius:10px; padding:10px 14px; font-size:0.8rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .editing-banner button { background:var(--card-bg); border:1px solid var(--blue-dark); color:var(--blue-dark); padding:5px 12px; border-radius:8px; font-size:0.74rem; font-weight:700; cursor:pointer; }
+
+    @media (max-width:768px) {
+      .sidebar { transform:translateX(-100%); }
+      .sidebar.open { transform:none; }
+      .sidebar-overlay.visible { display:block; }
+      .body { margin-left:0 !important; }
+      .menu-btn { display:flex; }
+      .bottom-nav { display:block; }
+      .page { padding:0 14px 80px; }
+      .topbar { padding:0 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<div class="sidebar-overlay" id="sb-overlay"></div>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark" id="farm-logo-slot">🥚</div>
+      <div class="sb-logo-text">Farm<span>Base</span></div>
+    </div>
+    <div class="sb-nav">
+      <button class="sb-item" data-href="dashboard.html"><span class="icon"><i class="fas fa-home"></i></span>Dashboard</button>
+      <button class="sb-item" data-href="collection.html"><span class="icon"><i class="fas fa-egg"></i></span>Egg Collection</button>
+      <button class="sb-item active" data-href="sales.html"><span class="icon"><i class="fas fa-shopping-cart"></i></span>Sales</button>
+      <button class="sb-item" data-href="tasks.html"><span class="icon"><i class="fas fa-tasks"></i></span>Tasks</button>
+      <button class="sb-item" data-href="opps.html"><span class="icon"><i class="fas fa-truck"></i></span>Operations</button>
+      <div class="sb-section">System</div>
+      <button class="sb-item" data-href="settings.html"><span class="icon"><i class="fas fa-cog"></i></span>Settings</button>
+      <button class="sb-item" id="sb-signout"><span class="icon"><i class="fas fa-sign-out-alt"></i></span>Sign out</button>
+    </div>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="avatar" id="user-initials">U</div>
+        <div class="sb-user-info">
+          <div class="sb-user-name" id="user-name">Loading...</div>
+          <div class="sb-user-role" id="user-role">—</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="body">
+    <div class="topbar">
+      <button class="menu-btn" id="menu-btn"><i class="fas fa-bars"></i></button>
+      <div class="search-bar"><i class="fas fa-search"></i><input id="search-input" placeholder="Search customers, products, batches..."></div>
+      <div class="topbar-right">
+        <button class="icon-btn"><i class="fas fa-bell"></i></button>
+        <div class="avatar-lg" id="topbar-avatar">U</div>
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="page-head">
+        <h2>Record a <span>Sale</span></h2>
+        <p>Log a customer transaction for your farm.</p>
+      </div>
+
+      <div class="card form-card" id="sales-card">
+        <div id="editing-banner" class="editing-banner" style="display:none;">
+          <span><i class="fas fa-pen"></i> Editing existing sale — submit to update.</span>
+          <button type="button" onclick="cancelEdit()">Cancel edit</button>
+        </div>
+        <div class="form-message" id="form-message"></div>
+        <form id="sales-form" onsubmit="handleSubmit(event)">
+
+          <div class="section-header"><div class="dot"></div><h3>Customer Info</h3></div>
+          <div class="field-group">
+            <label class="field-label">Date <span class="req">*</span></label>
+            <input type="date" id="date_input" class="field-input" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Customer Name <span class="req">*</span></label>
+            <input type="text" id="name_input" class="field-input" placeholder="e.g. Isaac" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Mobile / Contact</label>
+            <input type="text" id="mobile_input" class="field-input" placeholder="Optional">
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-header"><div class="dot"></div><h3>Product & Pricing</h3></div>
+
+          <div class="field-group">
+            <label class="field-label">Batch (optional)</label>
+            <select id="batch_select" class="field-input"><option value="">— Select batch —</option></select>
+          </div>
+
+          <div class="two-col">
+            <div class="field-group">
+              <label class="field-label">Trays Sold <span class="req">*</span></label>
+              <input type="number" id="eggs_sold" class="field-input" placeholder="0" min="0" required oninput="calcTotal()">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Rate per Tray <span class="req">*</span></label>
+              <input type="number" id="rate_input" class="field-input" placeholder="9500" step="0.01" required oninput="calcTotal()">
+            </div>
+          </div>
+
+          <div class="total-display">
+            <span class="label">Total Amount</span>
+            <span class="value" id="total-display">UGX 0</span>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-header"><div class="dot"></div><h3>Notes</h3></div>
+          <div class="field-group">
+            <textarea id="notes_input" class="field-input" rows="2" placeholder="Additional notes..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary" id="submit-btn"><i class="fas fa-check"></i> Save Sale</button>
+        </form>
+      </div>
+
+      <div class="card confirm-card" id="confirm-card">
+        <div class="confirm-icon">💰</div>
+        <h2>Sale Recorded!</h2>
+        <p style="color:var(--text-2); margin-bottom:18px;">The transaction has been saved.</p>
+        <button type="button" onclick="resetForm()" class="btn-primary" style="display:inline-flex; width:auto; padding:12px 28px;"><i class="fas fa-plus"></i> New Sale</button>
+      </div>
+
+      <!-- HISTORY: existing sales — view, edit, delete -->
+      <div class="card history-card" id="history-card">
+        <div class="history-head">
+          <h3>Recent Sales</h3>
+          <span class="count-pill" id="history-count">0 records</span>
+        </div>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>Date</th><th>Customer</th><th>Batch</th><th>Trays</th><th>Rate</th><th>Total</th><th></th></tr>
+            </thead>
+            <tbody id="history-body">
+              <tr class="empty-row"><td colspan="7">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <div class="bnav-inner">
+        <button class="bnav-btn" id="menu-btn-bottom"><i class="fas fa-bars"></i><span>Menu</span></button>
+        <a href="dashboard.html" class="bnav-btn"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="collection.html" class="bnav-btn"><i class="fas fa-egg"></i><span>Collect</span></a>
+        <a href="sales.html" class="bnav-btn active"><i class="fas fa-shopping-cart"></i><span>Sales</span></a>
+        <a href="tasks.html" class="bnav-btn"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<script type="module">
+import { requireAuth, fbAdd, fbGetAll, fbUpdate, fbDelete, fbSignOut, formatDate } from './firebase.js';
+let _ctx;
+let _history = [];     // all sales records loaded from Firestore (full set)
+let _editingId = null; // doc id when the form is in update mode
+requireAuth(async (ctx) => {
+  _ctx = ctx;
+  const { profile, farm } = ctx;
+  const initials = (profile.name || 'U').split(' ').map(s => s.charAt(0)).slice(0,2).join('').toUpperCase();
+  setText('user-name', profile.name || 'User');
+  setText('user-role', (ctx.roleOnFarm || 'owner').charAt(0).toUpperCase() + (ctx.roleOnFarm || 'owner').slice(1));
+  setText('user-initials', initials); setText('topbar-avatar', initials);
+
+  const slot = document.getElementById('farm-logo-slot');
+  if (slot && farm.logoUrl) {
+    slot.innerHTML = ''; slot.style.backgroundImage = `url('${farm.logoUrl}')`;
+    slot.style.backgroundSize = 'cover'; slot.style.backgroundPosition = 'center';
+  }
+
+  document.getElementById('date_input').value = new Date().toISOString().split('T')[0];
+  const sel = document.getElementById('batch_select');
+  (farm.batches || []).forEach(b => {
+    const o = document.createElement('option'); o.value = b.name; o.textContent = b.name; sel.appendChild(o);
+  });
+  setText('total-display', (farm.currency || 'UGX') + ' 0');
+
+  await loadHistory();
+});
+
+function setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
+function showToast(msg) { const t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2600); }
+
+window.calcTotal = function() {
+  const farm = _ctx && _ctx.farm;
+  const trays = parseFloat(document.getElementById('eggs_sold').value) || 0;
+  const rate = parseFloat(document.getElementById('rate_input').value) || 0;
+  const total = trays * rate;
+  setText('total-display', (farm && farm.currency || 'UGX') + ' ' + (total > 0 ? total.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '0'));
+};
+
+window.handleSubmit = async function(e) {
+  e.preventDefault();
+  if (!_ctx) return;
+  const { farmEmail } = _ctx;
+  const date = document.getElementById('date_input').value;
+  const name = document.getElementById('name_input').value.trim();
+  const mobile = document.getElementById('mobile_input').value.trim();
+  const batch = document.getElementById('batch_select').value;
+  const trays = parseInt(document.getElementById('eggs_sold').value) || 0;
+  const rate = parseFloat(document.getElementById('rate_input').value) || 0;
+  const notes = document.getElementById('notes_input').value;
+  const msgEl = document.getElementById('form-message');
+  if (!date || !name || !rate || trays <= 0) {
+    msgEl.textContent = 'Date, name, rate and trays sold are required.'; msgEl.className = 'form-message error'; return;
+  }
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+  // notes-with-trays-suffix is preserved on add for compatibility with the old
+  // dashboard parser, but on update we just write the user-edited notes verbatim
+  // so editing a sale doesn't keep stacking suffixes.
+  const payload = { date, fullName: name, mobile, batch, rate, eggsSold: trays };
+  try {
+    if (_editingId) {
+      payload.notes = notes;
+      await fbUpdate(farmEmail, 'sales', _editingId, payload);
+      _editingId = null;
+      document.getElementById('editing-banner').style.display = 'none';
+      showToast('Sale updated ✓');
+      resetForm();
+    } else {
+      payload.notes = notes + (trays ? ` (${trays} trays)` : '');
+      await fbAdd(farmEmail, 'sales', payload);
+      document.getElementById('sales-card').style.display = 'none';
+      document.getElementById('confirm-card').classList.add('visible');
+      showToast('Sale recorded ✓');
+    }
+    await loadHistory();
+  } catch (err) {
+    msgEl.textContent = 'Error: ' + err.message; msgEl.className = 'form-message error';
+  } finally {
+    btn.disabled = false; btn.innerHTML = _editingId
+      ? '<i class="fas fa-check"></i> Update Sale'
+      : '<i class="fas fa-check"></i> Save Sale';
+  }
+};
+
+// ── History: load / render / edit / delete ──────────────────────────────
+async function loadHistory() {
+  const tbody = document.getElementById('history-body');
+  if (!_ctx) { return; }
+  try {
+    _history = await fbGetAll(_ctx.farmEmail, 'sales');
+  } catch (err) {
+    if (tbody) tbody.innerHTML = `<tr class="empty-row"><td colspan="7">Couldn't load history: ${escapeHtml(err.message)}</td></tr>`;
+    return;
+  }
+  renderHistory();
+}
+window.loadHistory = loadHistory;
+
+function renderHistory() {
+  const tbody = document.getElementById('history-body');
+  const countEl = document.getElementById('history-count');
+  if (!tbody) return;
+  const farm = _ctx && _ctx.farm;
+  const curr = (farm && farm.currency) || 'UGX';
+  const q = (window._searchQuery || '').trim().toLowerCase();
+  const rows = q
+    ? _history.filter(r => [r.fullName, r.mobile, r.batch, r.notes, r.date].filter(Boolean).join(' ').toLowerCase().includes(q))
+    : _history;
+  if (countEl) countEl.textContent = rows.length + ' record' + (rows.length !== 1 ? 's' : '');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="7">' + (q ? 'No matches.' : 'No sales yet.') + '</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => {
+    const trays = parseInt(r.eggsSold || r.traysSold) || 0;
+    const rate  = parseFloat(r.rate) || 0;
+    const total = trays * rate;
+    return `<tr>
+      <td>${escapeHtml(formatDate(r.date) || '—')}</td>
+      <td><strong>${escapeHtml(r.fullName || r.customerName || '—')}</strong></td>
+      <td>${escapeHtml(r.batch || '—')}</td>
+      <td>${trays}</td>
+      <td>${curr} ${formatNumber(rate)}</td>
+      <td><strong style="color:var(--green);">${curr} ${formatNumber(total)}</strong></td>
+      <td><div class="row-actions">
+        <button class="row-btn row-btn-edit" title="Edit" onclick="editSale('${escapeAttr(r.id)}')"><i class="fas fa-pen"></i></button>
+        <button class="row-btn row-btn-del"  title="Delete" onclick="deleteSale('${escapeAttr(r.id)}')"><i class="fas fa-trash-alt"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+window.editSale = function(id) {
+  const r = _history.find(x => x.id === id);
+  if (!r) return;
+  _editingId = id;
+  document.getElementById('confirm-card').classList.remove('visible');
+  document.getElementById('sales-card').style.display = '';
+  document.getElementById('editing-banner').style.display = 'flex';
+  document.getElementById('date_input').value   = (r.date || '').slice(0, 10);
+  document.getElementById('name_input').value   = r.fullName || r.customerName || '';
+  document.getElementById('mobile_input').value = r.mobile || '';
+  document.getElementById('batch_select').value = r.batch || '';
+  document.getElementById('eggs_sold').value    = r.eggsSold || r.traysSold || '';
+  document.getElementById('rate_input').value   = r.rate || '';
+  document.getElementById('notes_input').value  = r.notes || '';
+  document.getElementById('submit-btn').innerHTML = '<i class="fas fa-check"></i> Update Sale';
+  calcTotal();
+  document.getElementById('sales-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+window.deleteSale = async function(id) {
+  if (!_ctx) return;
+  if (!confirm('Delete this sale? This cannot be undone.')) return;
+  try {
+    await fbDelete(_ctx.farmEmail, 'sales', id);
+    showToast('Sale deleted');
+    if (_editingId === id) cancelEdit();
+    await loadHistory();
+  } catch (err) {
+    showToast('Delete failed: ' + err.message);
+  }
+};
+
+window.cancelEdit = function() {
+  _editingId = null;
+  document.getElementById('editing-banner').style.display = 'none';
+  document.getElementById('submit-btn').innerHTML = '<i class="fas fa-check"></i> Save Sale';
+  resetForm();
+};
+
+function escapeHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+function escapeAttr(s) { return String(s == null ? '' : s).replace(/'/g, '&#39;').replace(/"/g, '&quot;'); }
+function formatNumber(n) { return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 }); }
+
+window.resetForm = function() {
+  const farm = _ctx && _ctx.farm;
+  _editingId = null;
+  const banner = document.getElementById('editing-banner');
+  if (banner) banner.style.display = 'none';
+  const sub = document.getElementById('submit-btn');
+  if (sub) sub.innerHTML = '<i class="fas fa-check"></i> Save Sale';
+  document.getElementById('confirm-card').classList.remove('visible');
+  document.getElementById('sales-card').style.display = '';
+  document.getElementById('sales-form').reset();
+  document.getElementById('date_input').value = new Date().toISOString().split('T')[0];
+  setText('total-display', (farm && farm.currency || 'UGX') + ' 0');
+  const msg = document.getElementById('form-message'); if (msg) msg.style.display = 'none';
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.sb-item[data-href]').forEach(b => b.addEventListener('click', () => window.location.href = b.dataset.href));
+  const so = document.getElementById('sb-signout');
+  if (so) so.addEventListener('click', () => { if (confirm('Sign out of FarmBase?')) fbSignOut().then(() => window.location.href = 'index.html'); });
+  const sidebar = document.getElementById('sidebar'); const ovr = document.getElementById('sb-overlay');
+  const open = () => { sidebar.classList.add('open'); ovr.classList.add('visible'); };
+  const close = () => { sidebar.classList.remove('open'); ovr.classList.remove('visible'); };
+  document.getElementById('menu-btn')?.addEventListener('click', open);
+  document.getElementById('menu-btn-bottom')?.addEventListener('click', open);
+  ovr?.addEventListener('click', close);
+
+  // Search — filter the batch dropdown AND the sales history table
+  const searchInput = document.getElementById('search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      window._searchQuery = searchInput.value;
+      const sel = document.getElementById('batch_select');
+      if (sel) {
+        Array.from(sel.options).forEach(opt => {
+          if (!opt.value) { opt.hidden = false; return; }
+          opt.hidden = q ? !opt.textContent.toLowerCase().includes(q) : false;
+        });
+      }
+      renderHistory();
+    });
+  }
+});
+</script>
+</body>
+</html>

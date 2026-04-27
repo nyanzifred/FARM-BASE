@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmBase — Tasks</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2d7a1f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --page-bg:#eef3eb; --sidebar-bg:#ffffff; --card-bg:#ffffff;
+      --green:#2d7a1f; --green-dark:#1a4a0f; --green-light:#eef6eb;
+      --gold:#c8a84b; --gold-dark:#9a7a20; --gold-pale:#fdf6e3;
+      --blue:#4f6ef7; --blue-pale:#eef0ff;
+      --purple:#8b5cf6; --purple-pale:#f3f0ff;
+      --orange:#f59e0b; --orange-dark:#d97706; --orange-pale:#fff8ee;
+      --red:#ef4444; --red-pale:#fff0f0;
+      --text-1:#111827; --text-2:#6b7280; --text-3:#9ca3af;
+      --border:#f0f0f0;
+      --shadow:0 2px 12px rgba(0,0,0,0.06); --shadow-md:0 6px 24px rgba(0,0,0,0.09);
+      --radius:18px; --radius-sm:12px;
+      --sidebar-w:230px; --header-h:64px;
+    }
+    html, body { height:100%; font-family:'DM Sans', sans-serif; background:var(--page-bg); color:var(--text-1); }
+    button { cursor:pointer; font-family:inherit; }
+    a { text-decoration:none; color:inherit; }
+
+    .shell { display:flex; min-height:100vh; }
+
+    .sidebar { width:var(--sidebar-w); background:var(--sidebar-bg); flex-shrink:0; display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:200; border-right:1px solid var(--border); transition:transform 0.25s ease; }
+    .sb-logo { height:var(--header-h); display:flex; align-items:center; padding:0 20px; gap:10px; border-bottom:1px solid var(--border); }
+    .sb-logo-mark { width:34px; height:34px; background:linear-gradient(135deg,var(--green),var(--green-dark)); border-radius:9px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:0.9rem; background-size:cover; background-position:center; flex-shrink:0; }
+    .sb-logo-text { font-family:'Playfair Display', serif; font-size:1.05rem; font-weight:700; color:var(--text-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sb-logo-text span { color:var(--green); }
+    .sb-nav { flex:1; padding:16px 12px; overflow-y:auto; }
+    .sb-section { font-size:0.62rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-3); padding:4px 10px 8px; margin-top:8px; }
+    .sb-item { display:flex; align-items:center; gap:12px; padding:0 12px; height:42px; border-radius:10px; color:var(--text-2); font-size:0.875rem; font-weight:500; border:none; background:none; width:100%; text-align:left; transition:all 0.15s; margin-bottom:2px; }
+    .sb-item:hover { background:var(--page-bg); color:var(--text-1); }
+    .sb-item.active { background:var(--green-light); color:var(--green); font-weight:700; }
+    .sb-item .icon { width:20px; text-align:center; font-size:0.9rem; flex-shrink:0; }
+    .sb-bottom { padding:12px; border-top:1px solid var(--border); }
+    .sb-user { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:var(--page-bg); }
+    .avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--green),var(--green-dark)); display:flex; align-items:center; justify-content:center; font-size:0.72rem; font-weight:700; color:#fff; flex-shrink:0; }
+    .sb-user-info { flex:1; min-width:0; }
+    .sb-user-name { font-size:0.82rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sb-user-role { font-size:0.7rem; color:var(--text-3); }
+
+    .body { margin-left:var(--sidebar-w); flex:1; display:flex; min-width:0; flex-direction:column; }
+    .topbar { height:var(--header-h); background:transparent; display:flex; align-items:center; padding:0 24px; gap:14px; position:sticky; top:0; z-index:100; }
+    .menu-btn { display:none; width:38px; height:38px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); align-items:center; justify-content:center; color:var(--text-2); }
+    .topbar h1 { font-family:'Playfair Display', serif; font-size:1.1rem; font-weight:700; color:var(--text-1); flex:1; }
+    .topbar h1 .badge-tag { font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; background:var(--orange-pale); color:var(--orange-dark); padding:3px 10px; border-radius:20px; margin-left:8px; vertical-align:middle; }
+    .search-bar { display:flex; align-items:center; gap:8px; background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:0 14px; height:38px; flex:1; max-width:340px; box-shadow:var(--shadow); }
+    .search-bar input { border:none; outline:none; font-family:'DM Sans', sans-serif; font-size:0.85rem; color:var(--text-1); background:transparent; flex:1; }
+    .search-bar i { color:var(--text-3); font-size:0.8rem; }
+    .topbar-right { display:flex; align-items:center; gap:10px; margin-left:auto; }
+    .icon-btn { width:38px; height:38px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); display:flex; align-items:center; justify-content:center; color:var(--text-2); font-size:0.88rem; box-shadow:var(--shadow); transition:all 0.15s; }
+    .icon-btn:hover { border-color:var(--green); color:var(--green); }
+    .avatar-lg { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--green),var(--green-dark)); display:flex; align-items:center; justify-content:center; font-size:0.78rem; font-weight:700; color:#fff; }
+
+    .page { padding:0 24px 40px; flex:1; max-width:920px; }
+    .page-head { margin:8px 0 18px; }
+    .page-head h2 { font-family:'Playfair Display', serif; font-size:1.5rem; font-weight:700; color:var(--text-1); }
+    .page-head h2 span { color:var(--orange-dark); }
+    .page-head p { font-size:0.8rem; color:var(--text-2); margin-top:3px; }
+
+    .card { background:var(--card-bg); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid rgba(0,0,0,0.04); }
+
+    /* STATS */
+    .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }
+    .stat-pill { background:var(--card-bg); border-radius:14px; padding:16px 14px; box-shadow:var(--shadow); border:1px solid var(--border); }
+    .stat-pill .lbl { font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-3); margin-bottom:6px; }
+    .stat-pill .val { font-family:'Playfair Display', serif; font-size:1.6rem; font-weight:700; line-height:1; }
+    .stat-pill.s-total .val { color:var(--text-1); }
+    .stat-pill.s-done  .val { color:var(--green); }
+    .stat-pill.s-open  .val { color:var(--orange-dark); }
+
+    /* ADD CARD */
+    .add-card { padding:20px; margin-bottom:18px; position:relative; overflow:hidden; }
+    .add-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg, var(--orange), var(--green)); }
+    .add-title { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-2); margin-bottom:12px; display:flex; align-items:center; gap:6px; }
+    .add-title i { color:var(--orange); }
+    .field-row { display:grid; gap:8px; margin-bottom:8px; }
+    .field-row.two { grid-template-columns:1fr 1fr; }
+    .field-row.three { grid-template-columns:1fr 1fr 1fr; }
+    @media (max-width:480px) { .field-row.three, .field-row.two { grid-template-columns:1fr; } }
+    .field-input { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-family:'DM Sans', sans-serif; font-size:0.875rem; color:var(--text-1); background:var(--card-bg); outline:none; transition:border-color 0.15s; }
+    .field-input:focus { border-color:var(--orange); }
+    .add-btn { width:100%; padding:12px; background:var(--orange); color:#fff; border:none; border-radius:10px; font-family:'DM Sans', sans-serif; font-size:0.9rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; margin-top:6px; transition:all 0.15s; box-shadow:0 4px 14px rgba(245,158,11,0.3); }
+    .add-btn:hover:not(:disabled) { transform:translateY(-1px); }
+    .add-btn:disabled { opacity:0.6; cursor:not-allowed; }
+    .form-msg { display:none; padding:9px 12px; border-radius:8px; font-size:0.8rem; margin-bottom:10px; }
+    .form-msg.error { display:block; background:var(--red-pale); color:var(--red); border:1px solid #ffcdd2; }
+
+    /* FILTERS */
+    .filter-bar { display:flex; gap:6px; margin-bottom:14px; overflow-x:auto; padding-bottom:2px; }
+    .filter-btn { padding:8px 16px; border-radius:20px; border:1.5px solid var(--border); background:var(--card-bg); font-family:'DM Sans', sans-serif; font-size:0.75rem; font-weight:700; color:var(--text-2); cursor:pointer; white-space:nowrap; transition:all 0.15s; }
+    .filter-btn:hover { border-color:var(--orange); color:var(--orange-dark); }
+    .filter-btn.active { background:var(--orange); border-color:var(--orange); color:#fff; }
+
+    /* TASKS */
+    .tasks-section-label { font-size:0.66rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-3); margin:10px 0; display:flex; align-items:center; gap:8px; }
+    .tasks-section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+    .task-list { display:flex; flex-direction:column; gap:8px; margin-bottom:18px; }
+    .task-item { background:var(--card-bg); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); border:1px solid var(--border); display:flex; align-items:flex-start; gap:12px; transition:all 0.18s; position:relative; overflow:hidden; }
+    .task-item:hover { transform:translateY(-1px); box-shadow:var(--shadow-md); }
+    .task-item.done { opacity:0.65; }
+    .task-item.done .task-name { text-decoration:line-through; color:var(--text-3); }
+    .task-check { width:22px; height:22px; border-radius:7px; border:2px solid var(--border); background:#fff; cursor:pointer; flex-shrink:0; margin-top:1px; display:flex; align-items:center; justify-content:center; transition:all 0.15s; }
+    .task-check:hover { border-color:var(--green); }
+    .task-check.checked { background:var(--green); border-color:var(--green); }
+    .task-check.checked::after { content:'✓'; color:#fff; font-size:0.78rem; font-weight:700; }
+    .task-body { flex:1; min-width:0; }
+    .task-name { font-size:0.9rem; font-weight:600; color:var(--text-1); line-height:1.4; }
+    .task-meta { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .task-badge { display:inline-flex; align-items:center; gap:4px; font-size:0.66rem; font-weight:600; padding:3px 8px; border-radius:20px; }
+    .badge-date { background:var(--green-light); color:var(--green); }
+    .badge-assignee { background:var(--orange-pale); color:var(--orange-dark); }
+    .badge-overdue { background:var(--red-pale); color:var(--red); }
+    .badge-today { background:var(--blue-pale); color:var(--blue); }
+    .badge-cat { background:var(--purple-pale); color:var(--purple); }
+    .task-actions { display:flex; gap:6px; align-items:flex-start; flex-shrink:0; }
+    .task-del-btn { width:28px; height:28px; border-radius:7px; background:var(--red-pale); border:none; color:var(--red); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.72rem; transition:all 0.15s; }
+    .task-del-btn:hover { background:#ffd6d6; }
+    .task-item.priority-high::before  { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--red); }
+    .task-item.priority-med::before   { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--orange); }
+    .task-item.priority-low::before   { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--green); }
+
+    .empty-state { text-align:center; padding:48px 20px; }
+    .empty-icon { font-size:3rem; margin-bottom:14px; }
+    .empty-title { font-family:'Playfair Display', serif; font-size:1.3rem; margin-bottom:6px; color:var(--text-1); }
+    .empty-sub { font-size:0.85rem; color:var(--text-3); }
+
+    .skeleton { background:linear-gradient(90deg, #f5f5f5 25%, #ebebeb 50%, #f5f5f5 75%); background-size:200% 100%; animation:shimmer 1.2s infinite; border-radius:14px; height:62px; }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    .toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(80px); transition:transform 0.3s; background:var(--text-1); color:#fff; padding:9px 20px; border-radius:30px; font-size:0.8rem; font-weight:600; z-index:999; box-shadow:var(--shadow-md); }
+    .toast.show { transform:translateX(-50%) translateY(0); }
+    @media (min-width:769px) { .toast { bottom:24px; } }
+
+    .bottom-nav { display:none; position:fixed; bottom:0; left:0; right:0; height:62px; background:var(--card-bg); border-top:1px solid var(--border); z-index:300; box-shadow:0 -4px 20px rgba(0,0,0,0.06); }
+    .bnav-inner { display:flex; height:100%; }
+    .bnav-btn { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:none; background:none; color:var(--text-3); font-size:0.58rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; }
+    .bnav-btn.active { color:var(--orange-dark); }
+    .bnav-btn i { font-size:1.05rem; }
+    .sidebar-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.35); z-index:190; }
+
+    @media (max-width:768px) {
+      .sidebar { transform:translateX(-100%); }
+      .sidebar.open { transform:none; }
+      .sidebar-overlay.visible { display:block; }
+      .body { margin-left:0 !important; }
+      .menu-btn { display:flex; }
+      .bottom-nav { display:block; }
+      .page { padding:0 14px 80px; }
+      .topbar { padding:0 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"><span id="toast-text"></span></div>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark" id="sb-logo-mark"><i class="fas fa-egg"></i></div>
+      <div class="sb-logo-text">Farm<span>Base</span></div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Main</div>
+      <button class="sb-item" data-href="dashboard.html"><span class="icon"><i class="fas fa-home"></i></span><span>Dashboard</span></button>
+      <button class="sb-item" data-href="collection.html"><span class="icon"><i class="fas fa-egg"></i></span><span>Collection</span></button>
+      <button class="sb-item" data-href="sales.html"><span class="icon"><i class="fas fa-shopping-cart"></i></span><span>Sales</span></button>
+      <button class="sb-item" data-href="opps.html"><span class="icon"><i class="fas fa-clipboard-list"></i></span><span>Operations</span></button>
+      <button class="sb-item active" data-href="tasks.html"><span class="icon"><i class="fas fa-tasks"></i></span><span>Tasks</span></button>
+      <div class="sb-section">Manage</div>
+      <button class="sb-item" data-href="settings.html"><span class="icon"><i class="fas fa-cog"></i></span><span>Settings</span></button>
+      <button class="sb-item" id="sb-signout"><span class="icon"><i class="fas fa-sign-out-alt"></i></span><span>Sign Out</span></button>
+    </div>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="avatar" id="sb-avatar">JD</div>
+        <div class="sb-user-info">
+          <div class="sb-user-name" id="sb-name">User</div>
+          <div class="sb-user-role" id="sb-role">Farm Manager</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="body">
+    <div class="topbar">
+      <button class="menu-btn" id="menu-btn"><i class="fas fa-bars"></i></button>
+      <div class="search-bar"><i class="fas fa-search"></i><input id="search-input" placeholder="Search tasks, categories, dates..."></div>
+      <div class="topbar-right">
+        <button class="icon-btn" title="Notifications"><i class="far fa-bell"></i></button>
+        <div class="avatar-lg" id="topbar-avatar">JD</div>
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="page-head">
+        <h2>Farm <span>Tasks</span></h2>
+        <p>Manage and track everything that needs to get done.</p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill s-total"><div class="lbl">Total</div><div class="val" id="stat-total">—</div></div>
+        <div class="stat-pill s-done"><div class="lbl">Done</div><div class="val" id="stat-done">—</div></div>
+        <div class="stat-pill s-open"><div class="lbl">Open</div><div class="val" id="stat-open">—</div></div>
+      </div>
+
+      <div class="card add-card">
+        <div class="add-title"><i class="fas fa-plus-circle"></i> Add New Task</div>
+        <div class="form-msg" id="form-msg"></div>
+        <div class="field-row two">
+          <input type="date" id="task-date" class="field-input">
+          <input type="text" id="task-assignee" class="field-input" placeholder="Assigned to (optional)">
+        </div>
+        <div class="field-row">
+          <input type="text" id="task-name" class="field-input" placeholder="Task description e.g. Clean poultry house" maxlength="200">
+        </div>
+        <div class="field-row two">
+          <select id="task-priority" class="field-input">
+            <option value="">— Priority —</option>
+            <option value="high">🔴 High</option>
+            <option value="med">🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+          <select id="task-category" class="field-input">
+            <option value="">— Category —</option>
+            <option value="Feeding">Feeding</option>
+            <option value="Health">Health / Vaccines</option>
+            <option value="Cleaning">Cleaning</option>
+            <option value="Maintenance">Maintenance</option>
+            <option value="Collection">Egg Collection</option>
+            <option value="Sales">Sales / Delivery</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <button class="add-btn" id="add-btn" onclick="addTask()">
+          <i class="fas fa-plus"></i> Add Task
+        </button>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+        <button class="filter-btn" onclick="setFilter('open', this)">Open</button>
+        <button class="filter-btn" onclick="setFilter('done', this)">Done</button>
+        <button class="filter-btn" onclick="setFilter('today', this)">Today</button>
+        <button class="filter-btn" onclick="setFilter('overdue', this)">Overdue</button>
+      </div>
+
+      <div id="task-list-wrap"></div>
+    </div>
+
+    <nav class="bottom-nav">
+      <div class="bnav-inner">
+        <button class="bnav-btn" data-href="dashboard.html"><i class="fas fa-home"></i><span>Home</span></button>
+        <button class="bnav-btn" data-href="collection.html"><i class="fas fa-egg"></i><span>Collect</span></button>
+        <button class="bnav-btn" data-href="sales.html"><i class="fas fa-shopping-cart"></i><span>Sales</span></button>
+        <button class="bnav-btn active" data-href="tasks.html"><i class="fas fa-tasks"></i><span>Tasks</span></button>
+        <button class="bnav-btn" data-href="settings.html"><i class="fas fa-cog"></i><span>More</span></button>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<script type="module">
+import { requireAuth, fbAdd, fbGetAll, fbUpdate, fbDelete, fbSignOut } from './firebase.js';
+
+let _ctx;
+let allTasks = [];
+const todayStr = new Date().toISOString().split('T')[0];
+let curFilter = 'all';
+
+requireAuth(async (ctx) => {
+  _ctx = ctx;
+  const { user, profile, farm } = ctx;
+  const initials = (profile?.name || user.email || 'U').trim().split(/\s+/).map(s=>s[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sb-avatar').textContent = initials;
+  document.getElementById('topbar-avatar').textContent = initials;
+  document.getElementById('sb-name').textContent = profile?.name || user.email;
+  document.getElementById('sb-role').textContent = farm?.name || 'Farm';
+  if (farm?.logoUrl) {
+    const m = document.getElementById('sb-logo-mark');
+    m.innerHTML = '';
+    m.style.backgroundImage = `url('${farm.logoUrl}')`;
+  }
+  await loadTasks();
+});
+
+// Sidebar / nav wiring
+document.querySelectorAll('[data-href]').forEach(el => {
+  el.addEventListener('click', () => { window.location.href = el.dataset.href; });
+});
+document.getElementById('sb-signout').addEventListener('click', () => {
+  fbSignOut().then(() => window.location.href = 'index.html');
+});
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('sidebar-overlay');
+document.getElementById('menu-btn').addEventListener('click', () => {
+  sidebar.classList.add('open'); overlay.classList.add('visible');
+});
+overlay.addEventListener('click', () => {
+  sidebar.classList.remove('open'); overlay.classList.remove('visible');
+});
+
+// Search — re-render task list as user types
+const _searchInput = document.getElementById('search-input');
+if (_searchInput) {
+  _searchInput.addEventListener('input', () => {
+    window._searchQuery = _searchInput.value;
+    renderTasks();
+  });
+}
+
+async function loadTasks() {
+  const wrap = document.getElementById('task-list-wrap');
+  if (wrap) wrap.innerHTML = '<div class="task-list">' + Array(3).fill('<div class="skeleton"></div>').join('') + '</div>';
+  try {
+    allTasks = await fbGetAll(_ctx.farmEmail, 'tasks');
+  } catch(e) {
+    allTasks = [];
+    if (wrap) wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Could Not Load Tasks</div><p class="empty-sub">${e.message}</p><button onclick="loadTasks()" style="margin-top:14px;padding:10px 20px;background:var(--green);color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer">Retry</button></div>`;
+    return;
+  }
+  renderTasks();
+}
+window.loadTasks = loadTasks;
+
+window.setFilter = function(f, btn) {
+  curFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderTasks();
+};
+
+// Read-tolerant: legacy records have `done` as the string 'true'/'false';
+// new writes use a real boolean. `isDone` accepts both.
+function isDone(t) { return t && (t.done === true || t.done === 'true'); }
+
+function getFiltered() {
+  let pool;
+  switch(curFilter) {
+    case 'open':    pool = allTasks.filter(t => !isDone(t)); break;
+    case 'done':    pool = allTasks.filter(t =>  isDone(t)); break;
+    case 'today':   pool = allTasks.filter(t => (t.date||'').slice(0,10) === todayStr); break;
+    case 'overdue': pool = allTasks.filter(t => !isDone(t) && (t.date||'') < todayStr); break;
+    default:        pool = [...allTasks];
+  }
+  const q = (window._searchQuery || '').trim().toLowerCase();
+  if (!q) return pool;
+  return pool.filter(t => {
+    const hay = [t.task, t.category, t.priority, t.date, t.notes].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function updateStats(tasks) {
+  const done = tasks.filter(isDone).length;
+  const ts = document.getElementById('stat-total'); if(ts) ts.textContent = tasks.length;
+  const ds = document.getElementById('stat-done');  if(ds) ds.textContent = done;
+  const os = document.getElementById('stat-open');  if(os) os.textContent = tasks.length - done;
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function taskHTML(t) {
+  const done    = isDone(t);
+  const date    = (t.date||'').slice(0,10);
+  const overdue = !done && date && date < todayStr;
+  const isToday = !done && date === todayStr;
+  let dateBadge = '';
+  if (date) {
+    if (overdue)       dateBadge = `<span class="task-badge badge-overdue"><i class="fas fa-exclamation-circle"></i> Overdue · ${date}</span>`;
+    else if (isToday)  dateBadge = `<span class="task-badge badge-today"><i class="fas fa-calendar-day"></i> Today</span>`;
+    else               dateBadge = `<span class="task-badge badge-date"><i class="fas fa-calendar"></i> ${date}</span>`;
+  }
+  const assign = t.assignedTo ? `<span class="task-badge badge-assignee"><i class="fas fa-user"></i> ${escHtml(t.assignedTo)}</span>` : '';
+  const cat = t.category ? `<span class="task-badge badge-cat"><i class="fas fa-tag"></i> ${escHtml(t.category)}</span>` : '';
+  const prioClass = t.priority === 'high' ? 'priority-high' : t.priority === 'med' ? 'priority-med' : t.priority === 'low' ? 'priority-low' : '';
+  return `<div class="task-item ${done?'done':''} ${prioClass}" id="task-${escHtml(t.id)}">
+    <div class="task-check ${done?'checked':''}" onclick="toggleTask('${escHtml(t.id)}',${done})"></div>
+    <div class="task-body">
+      <div class="task-name">${escHtml(t.task||'')}</div>
+      <div class="task-meta">${dateBadge}${assign}${cat}</div>
+    </div>
+    <div class="task-actions">
+      <button class="task-del-btn" onclick="deleteTask('${escHtml(t.id)}')"><i class="fas fa-trash-alt"></i></button>
+    </div>
+  </div>`;
+}
+
+function renderTasks() {
+  updateStats(allTasks);
+  const filtered = getFiltered();
+  const wrap = document.getElementById('task-list-wrap');
+  if (!wrap) return;
+  if (!filtered.length) {
+    const msgs = {
+      all:['📋','No Tasks Yet','Add your first task above.'],
+      open:['✅','All Done!','No open tasks.'],
+      done:['🎯','Nothing Completed Yet','Check off tasks as you complete them.'],
+      today:['📅','Nothing Due Today',''],
+      overdue:['⏰','No Overdue Tasks','You\'re on top of everything!']
+    };
+    const [icon,title,sub] = msgs[curFilter]||msgs.all;
+    wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">${icon}</div><div class="empty-title">${title}</div><p class="empty-sub">${sub}</p></div>`;
+    return;
+  }
+  // priority sort: high first, then med, then low, then none, by date asc
+  const prioOrder = { high: 0, med: 1, low: 2 };
+  const open = filtered.filter(t=>!isDone(t)).sort((a,b) => {
+    const pa = prioOrder[a.priority] ?? 3;
+    const pb = prioOrder[b.priority] ?? 3;
+    if (pa !== pb) return pa - pb;
+    return (a.date||'').localeCompare(b.date||'');
+  });
+  const done = filtered.filter(isDone);
+  let html='';
+  if (open.length) html+=`<div class="tasks-section-label"><i class="fas fa-circle-notch" style="color:var(--orange)"></i> Open (${open.length})</div><div class="task-list">${open.map(taskHTML).join('')}</div>`;
+  if (done.length) html+=`<div class="tasks-section-label"><i class="fas fa-check-circle" style="color:var(--green)"></i> Completed (${done.length})</div><div class="task-list">${done.map(taskHTML).join('')}</div>`;
+  wrap.innerHTML = html;
+}
+
+window.addTask = async function() {
+  const msgEl    = document.getElementById('form-msg');
+  const date     = document.getElementById('task-date').value;
+  const task     = document.getElementById('task-name').value.trim();
+  const assignee = document.getElementById('task-assignee').value.trim();
+  const priority = document.getElementById('task-priority').value;
+  const category = document.getElementById('task-category').value;
+  if (msgEl){msgEl.style.display='none';msgEl.className='form-msg';}
+  if (!task) { if(msgEl){msgEl.textContent='Task description is required.';msgEl.style.display='block';msgEl.classList.add('error');} return; }
+  const btn = document.getElementById('add-btn');
+  if(btn){btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Saving…';}
+  try {
+    const id = await fbAdd(_ctx.farmEmail, 'tasks', { date, task, assignedTo:assignee, done:false, priority, category });
+    allTasks.unshift({ id, date, task, assignedTo:assignee, done:false, priority, category });
+    document.getElementById('task-name').value='';
+    document.getElementById('task-assignee').value='';
+    document.getElementById('task-priority').value='';
+    document.getElementById('task-category').value='';
+    document.getElementById('task-date').value=todayStr;
+    renderTasks(); showToast('Task added ✓');
+  } catch(err) {
+    if(msgEl){msgEl.textContent='Error: '+err.message;msgEl.style.display='block';msgEl.classList.add('error');}
+  } finally {
+    if(btn){btn.disabled=false;btn.innerHTML='<i class="fas fa-plus"></i> Add Task';}
+  }
+};
+
+window.toggleTask = async function(id, wasDone) {
+  const newDone = !wasDone;
+  const task = allTasks.find(t=>t.id===id);
+  if (task) { task.done = newDone; renderTasks(); }
+  try {
+    // Write a real boolean; the read paths (isDone) tolerate legacy strings.
+    await fbUpdate(_ctx.farmEmail, 'tasks', id, { done: newDone });
+    showToast(newDone ? 'Task completed ✓' : 'Marked as open');
+  } catch(err) {
+    if (task) { task.done = wasDone; renderTasks(); }
+    showToast('Error: '+err.message);
+  }
+};
+
+window.deleteTask = async function(id) {
+  if (!confirm('Delete this task?')) return;
+  const removed = allTasks.find(t=>t.id===id);
+  allTasks = allTasks.filter(t=>t.id!==id);
+  renderTasks();
+  try {
+    await fbDelete(_ctx.farmEmail, 'tasks', id);
+    showToast('Task deleted');
+  } catch(err) {
+    if (removed) allTasks.push(removed);
+    renderTasks(); showToast('Error: '+err.message);
+  }
+};
+
+function showToast(msg) {
+  const t=document.getElementById('toast'); const tx=document.getElementById('toast-text');
+  if(!t||!tx)return; tx.textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+document.getElementById('task-date').value = todayStr;
+document.getElementById('task-name')?.addEventListener('keydown', e=>{ if(e.key==='Enter'){e.preventDefault();addTask();} });
+</script>
+</body>
+</html>

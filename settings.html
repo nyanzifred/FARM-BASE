@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmBase — Settings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2d7a1f">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --page-bg:#eef3eb; --sidebar-bg:#ffffff; --card-bg:#ffffff;
+      --green:#2d7a1f; --green-mid:#2d7a1f; --green-deep:#1a4a0f; --green-dark:#1a4a0f; --green-pale:#eef6eb; --green-light:#eef6eb; --green-bright:#4caf50;
+      --gold:#c8a84b; --gold-dark:#9a7a20; --gold-pale:#fdf6e3;
+      --blue:#4f6ef7; --blue-light:#eef0ff; --blue-pale:#eef0ff; --blue-dark:#3b54d4;
+      --purple:#8b5cf6; --purple-pale:#f3f0ff;
+      --orange:#f59e0b; --orange-pale:#fff8ee;
+      --red:#ef4444; --red-pale:#fff0f0;
+      --text-1:#111827; --text-2:#6b7280; --text-3:#9ca3af;
+      --brown:#6b7280; --brown-light:#9ca3af; --gray-mid:#9ca3af; --gray-light:#f5f5f5;
+      --cream:#eef3eb;
+      --border:#f0f0f0;
+      --shadow:0 2px 12px rgba(0,0,0,0.06); --shadow-md:0 6px 24px rgba(0,0,0,0.09);
+      --radius:18px; --radius-sm:12px;
+      --sidebar-w:230px; --header-h:64px;
+    }
+    html, body { height: 100%; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--page-bg); color: var(--text-1); }
+    button { cursor: pointer; font-family: inherit; }
+    a { text-decoration: none; color: inherit; }
+
+    /* SHELL */
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar { width: var(--sidebar-w); background: var(--sidebar-bg); flex-shrink: 0; display: flex; flex-direction: column; position: fixed; top:0; left:0; bottom:0; z-index: 200; border-right: 1px solid var(--border); transition: transform 0.25s ease; }
+    .sb-logo { height: var(--header-h); display: flex; align-items: center; padding: 0 20px; gap: 10px; border-bottom: 1px solid var(--border); }
+    .sb-logo-mark { width: 34px; height: 34px; background: linear-gradient(135deg,var(--green),var(--green-dark)); border-radius: 9px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.9rem; background-size: cover; background-position: center; flex-shrink: 0; }
+    .sb-logo-text { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-logo-text span { color: var(--green); }
+    .sb-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+    .sb-section { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); padding: 4px 10px 8px; margin-top: 8px; }
+    .sb-item { display: flex; align-items: center; gap: 12px; padding: 0 12px; height: 42px; border-radius: 10px; color: var(--text-2); font-size: 0.875rem; font-weight: 500; border: none; background: none; width: 100%; text-align: left; transition: all 0.15s; margin-bottom: 2px; }
+    .sb-item:hover { background: var(--page-bg); color: var(--text-1); }
+    .sb-item.active { background: var(--green-light); color: var(--green); font-weight: 700; }
+    .sb-item .icon { width: 20px; text-align: center; font-size: 0.9rem; flex-shrink: 0; }
+    .sb-bottom { padding: 12px; border-top: 1px solid var(--border); }
+    .sb-user { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--page-bg); }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,var(--green),var(--green-dark)); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .sb-user-info { flex: 1; min-width: 0; }
+    .sb-user-name { font-size: 0.82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-user-role { font-size: 0.7rem; color: var(--text-3); }
+
+    .body-wrap { margin-left: var(--sidebar-w); flex: 1; display: flex; min-width: 0; flex-direction: column; }
+    .topbar { height: var(--header-h); background: transparent; display: flex; align-items: center; padding: 0 24px; gap: 14px; position: sticky; top: 0; z-index: 100; }
+    .menu-btn { display: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-bg); align-items: center; justify-content: center; color: var(--text-2); }
+    .topbar h1 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--text-1); flex: 1; }
+    .topbar h1 .badge-tag { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: var(--green-light); color: var(--green); padding: 3px 10px; border-radius: 20px; margin-left: 8px; vertical-align: middle; }
+    .search-bar { display: flex; align-items: center; gap: 8px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 0 14px; height: 38px; flex: 1; max-width: 340px; box-shadow: var(--shadow); }
+    .search-bar input { border: none; outline: none; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--text-1); background: transparent; flex: 1; }
+    .search-bar i { color: var(--text-3); font-size: 0.8rem; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-bg); display: flex; align-items: center; justify-content: center; color: var(--text-2); font-size: 0.88rem; box-shadow: var(--shadow); transition: all 0.15s; }
+    .icon-btn:hover { border-color: var(--green); color: var(--green); }
+    .avatar-lg { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,var(--green),var(--green-dark)); display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; color: #fff; }
+
+    main { padding: 4px 24px 80px; flex: 1; max-width: 760px; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; color: var(--text-1); }
+    .page-title span { color: var(--green); }
+    .page-sub { color: var(--text-2); font-size: 0.8rem; margin-bottom: 18px; }
+    .role-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--blue-pale); color: var(--blue-dark); font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-left: 6px; }
+    .role-pill.owner  { background: var(--gold-pale); color: var(--gold-dark); }
+    .role-pill.admin  { background: var(--purple-pale); color: var(--purple); }
+    .role-pill.editor { background: var(--green-light); color: var(--green); }
+    .role-pill.viewer { background: var(--gray-light); color: var(--text-2); }
+
+    /* SECTIONS / CARDS */
+    .settings-section { margin-bottom: 22px; }
+    .settings-section-title { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .settings-card { background: var(--card-bg); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+    .settings-row { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); gap: 12px; }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-row-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.88rem; color: white; flex-shrink: 0; }
+    .settings-row-info { flex: 1; min-width: 0; }
+    .settings-row-label { font-size: 0.875rem; font-weight: 600; color: var(--text-1); }
+    .settings-row-value { font-size: 0.74rem; color: var(--text-3); margin-top: 2px; word-break: break-word; }
+
+    /* BUTTONS */
+    .edit-btn, .save-btn, .cancel-btn, .add-btn-sm, .danger-btn, .switch-btn { padding: 7px 14px; border-radius: 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+    .edit-btn { background: var(--green-light); color: var(--green); border: 1px solid rgba(45,122,31,0.18); }
+    .edit-btn:hover { background: #d8ecd9; }
+    .save-btn { background: var(--green); color: #fff; }
+    .save-btn:hover { background: var(--green-dark); }
+    .save-btn[disabled], .danger-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+    .cancel-btn { background: var(--card-bg); border: 1.5px solid var(--border); color: var(--text-2); }
+    .cancel-btn:hover { background: var(--page-bg); }
+    .danger-btn { background: var(--red-pale); color: var(--red); }
+    .danger-btn:hover { background: #ffd6d6; }
+    .switch-btn { background: var(--blue-pale); color: var(--blue-dark); }
+
+    .edit-panel { display: none; padding: 16px; background: var(--page-bg); border-top: 1px solid var(--border); }
+    .edit-panel.open { display: block; }
+    .field-group { margin-bottom: 14px; }
+    .field-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); margin-bottom: 5px; display: block; }
+    .field-input, select.field-input { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; background: var(--card-bg); color: var(--text-1); outline: none; transition: border-color 0.15s; }
+    .field-input:focus { border-color: var(--green); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 480px) { .two-col { grid-template-columns: 1fr; } }
+    .list-items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .list-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-size: 0.85rem; font-weight: 700; color: var(--text-1); }
+    .item-meta { font-size: 0.7rem; color: var(--text-3); margin-top: 2px; }
+    .item-del, .item-edit { width: 28px; height: 28px; border-radius: 7px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s; }
+    .item-del { background: var(--red-pale); color: var(--red); }
+    .item-del:hover { background: #ffd6d6; }
+    .item-edit { background: var(--blue-pale); color: var(--blue-dark); }
+    .item-edit:hover { background: #dee3ff; }
+    .add-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .add-btn-sm { background: var(--green); color: #fff; padding: 9px 14px; }
+    .add-btn-sm:hover { background: var(--green-dark); }
+    .empty-hint { text-align: center; padding: 20px; color: var(--text-3); font-size: 0.82rem; background: var(--card-bg); border: 1px dashed var(--border); border-radius: 12px; }
+    .subuser-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .farm-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .farm-card.active { border-color: var(--green); background: var(--green-light); }
+    .farm-card-logo { width: 40px; height: 40px; border-radius: 10px; background: var(--gold); background-size: cover; background-position: center; flex-shrink: 0; }
+    .logo-preview { max-width: 110px; max-height: 110px; border-radius: 14px; margin-top: 8px; display: block; object-fit: cover; background: var(--gray-light); border: 1px solid var(--border); }
+    .inline-edit { background: var(--card-bg); border: 1.5px solid var(--green); border-radius: 12px; padding: 14px; width: 100%; }
+    .batch-pill { display: inline-block; padding: 2px 8px; background: var(--green-light); color: var(--green); border-radius: 999px; font-size: 0.66rem; font-weight: 700; margin-right: 4px; margin-top: 4px; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; font-size: 0.85rem; }
+    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--green); }
+
+    /* MODAL */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(17,24,39,0.55); align-items: center; justify-content: center; z-index: 400; padding: 16px; backdrop-filter: blur(4px); }
+    .modal.open { display: flex; }
+    .modal-content { background: var(--card-bg); border-radius: 20px; padding: 24px; max-width: 520px; width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: var(--shadow-md); }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 14px; color: var(--text-1); }
+    .ingredient-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+    .ingredient-row select { flex: 2; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--card-bg); }
+    .ingredient-row input { flex: 1; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--card-bg); }
+    .mix-summary { margin-top: 12px; padding: 12px 14px; background: var(--green-light); border-radius: 12px; font-size: 0.8rem; font-weight: 600; color: var(--text-1); border: 1px solid rgba(45,122,31,0.15); }
+
+    /* BOTTOM NAV (mobile) */
+    .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; height: 62px; background: var(--card-bg); border-top: 1px solid var(--border); z-index: 300; box-shadow: 0 -4px 20px rgba(0,0,0,0.06); }
+    .bnav-inner { display: flex; height: 100%; }
+    .bnav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: none; color: var(--text-3); font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .bnav-btn.active { color: var(--green); }
+    .bnav-btn i { font-size: 1.05rem; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 190; }
+
+    /* TOAST */
+    .toast { position: fixed; top: 76px; right: 24px; background: var(--text-1); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 0.82rem; display: flex; align-items: center; gap: 8px; transform: translateX(120%); transition: 0.3s; z-index: 600; max-width: 320px; box-shadow: var(--shadow-md); }
+    .toast.show { transform: translateX(0); }
+    .toast.error { background: var(--red); }
+    .hint { font-size: 0.72rem; color: var(--text-3); margin-top: 6px; }
+    .spinner-sm { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: none; }
+      .sidebar-overlay.visible { display: block; }
+      .body-wrap { margin-left: 0 !important; }
+      .menu-btn { display: flex; }
+      .bottom-nav { display: block; }
+      main { padding: 4px 14px 96px; }
+      .topbar { padding: 0 14px; }
+      .toast { top: auto; bottom: 80px; right: 14px; left: 14px; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toast-text"></span></div>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark" id="sb-logo-mark"><i class="fas fa-egg"></i></div>
+      <div class="sb-logo-text" id="farm-brand-name">Farm<span>Base</span></div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Main</div>
+      <button class="sb-item" data-href="dashboard.html"><span class="icon"><i class="fas fa-home"></i></span><span>Dashboard</span></button>
+      <button class="sb-item" data-href="collection.html"><span class="icon"><i class="fas fa-egg"></i></span><span>Collection</span></button>
+      <button class="sb-item" data-href="sales.html"><span class="icon"><i class="fas fa-shopping-cart"></i></span><span>Sales</span></button>
+      <button class="sb-item" data-href="opps.html"><span class="icon"><i class="fas fa-clipboard-list"></i></span><span>Operations</span></button>
+      <button class="sb-item" data-href="tasks.html"><span class="icon"><i class="fas fa-tasks"></i></span><span>Tasks</span></button>
+      <div class="sb-section">Manage</div>
+      <button class="sb-item active" data-href="settings.html"><span class="icon"><i class="fas fa-cog"></i></span><span>Settings</span></button>
+      <button class="sb-item" id="sb-signout"><span class="icon"><i class="fas fa-sign-out-alt"></i></span><span>Sign Out</span></button>
+    </div>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="avatar" id="sb-avatar">JD</div>
+        <div class="sb-user-info">
+          <div class="sb-user-name" id="sb-name">User</div>
+          <div class="sb-user-role" id="sb-role">Farm Manager</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="body-wrap">
+    <div class="topbar">
+      <button class="menu-btn" id="menu-btn"><i class="fas fa-bars"></i></button>
+      <div class="search-bar"><i class="fas fa-search"></i><input id="search-input" placeholder="Search batches, ingredients, members..."></div>
+      <div class="topbar-right">
+        <button class="icon-btn" title="Notifications"><i class="far fa-bell"></i></button>
+        <div class="avatar-lg" id="topbar-avatar">JD</div>
+      </div>
+    </div>
+
+    <!-- hidden alias kept for legacy script: farm-logo-img is used by old code -->
+    <img id="farm-logo-img" style="display:none" alt="">
+
+<main>
+  <h2 class="page-title">Farm <span>Settings</span></h2>
+  <p class="page-sub" id="page-sub">Loading…</p>
+
+  <!-- Active farm switcher (only shown when > 1 farm) -->
+  <div class="settings-section hidden" id="sec-switcher">
+    <div class="settings-section-title"><i class="fas fa-exchange-alt"></i> Active Farm</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-icon" style="background:var(--blue)"><i class="fas fa-tractor"></i></div>
+        <div class="settings-row-info">
+          <div class="settings-row-label">Currently viewing</div>
+          <div class="settings-row-value" id="current-farm-label">—</div>
+        </div>
+        <select id="farm-switcher" class="field-input" style="width:auto;max-width:200px"></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Farm Profile -->
+  <div class="settings-section">
+    <div class="settings-section-title"><i class="fas fa-id-card"></i> Farm Profile</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-icon" style="background:var(--green-mid)"><i class="fas fa-tractor"></i></div>
+        <div class="settings-row-info">
+          <div class="settings-row-label" id="val-farm-name">—</div>
+          <div class="settings-row-value" id="val-farm-meta">—</div>
+        </div>
+        <button class="edit-btn" id="btn-profile-edit" onclick="togglePanel('panel-profile')">Edit</button>
+      </div>
+      <div class="edit-panel" id="panel-profile">
+        <div class="field-group"><label class="field-label">Farm Name</label><input type="text" id="prof-name" class="field-input"></div>
+        <div class="two-col">
+          <div><label class="field-label">Location</label><input type="text" id="prof-location" class="field-input"></div>
+          <div><label class="field-label">Currency</label><input type="text" id="prof-currency" class="field-input" maxlength="5"></div>
+        </div>
+        <div class="field-group"><label class="field-label">Farm Type</label>
+          <select id="prof-type" class="field-input">
+            <option value="layer">Layer farm</option>
+            <option value="broiler">Broiler farm</option>
+            <option value="duck">Duck farm</option>
+            <option value="mixed">Mixed poultry</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div style="margin-top:12px;"><button class="save-btn" onclick="saveProfile()">Save</button> <button class="cancel-btn" onclick="togglePanel('panel-profile')">Cancel</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logo -->
+  <div class="settings-section">
+    <div class="settings-section-title"><i class="fas fa-image"></i> Farm Logo</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-icon" style="background:var(--gold)"><i class="fas fa-image"></i></div>
+        <div class="settings-row-info"><div class="settings-row-label">Farm Logo</div><div class="settings-row-value">Shown across the app header</div></div>
+        <button class="edit-btn" id="btn-logo-edit" onclick="togglePanel('panel-logo')">Change</button>
+      </div>
+      <div class="edit-panel" id="panel-logo">
+        <input type="file" id="logo-input" accept="image/*">
+        <img id="logo-preview" class="logo-preview" style="display:none;" alt="Logo preview">
+        <div class="hint">The image is automatically resized to 512&times;512 JPEG before upload.</div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="save-btn" id="btn-upload-logo" onclick="uploadLogo()">Upload</button>
+          <button class="danger-btn" id="btn-remove-logo" onclick="removeLogo()">Remove</button>
+          <button class="cancel-btn" onclick="togglePanel('panel-logo')">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Farms You Manage -->
+  <div class="settings-section" id="sec-farms-list">
+    <div class="settings-section-title"><i class="fas fa-layer-group"></i> Farms You Manage</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-icon" style="background:var(--brown)"><i class="fas fa-warehouse"></i></div>
+        <div class="settings-row-info"><div class="settings-row-label">Your farms</div><div class="settings-row-value" id="val-farms-count">—</div></div>
+        <button class="edit-btn" onclick="togglePanel('panel-farms')">Manage</button>
+      </div>
+      <div class="edit-panel" id="panel-farms">
+        <div id="farms-list" class="list-items"></div>
+        <button class="add-btn-sm" id="btn-create-farm" onclick="openCreateFarmModal()"><i class="fas fa-plus"></i> Create new farm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Members (Sub-users) -->
+  <div class="settings-section" id="sec-subusers">
+    <div class="settings-section-title"><i class="fas fa-users"></i> Team Members</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-icon" style="background:var(--blue)"><i class="fas fa-users"></i></div>
+        <div class="settings-row-info"><div class="settings-row-label">Sub-users</div><div class="settings-row-value" id="val-subusers">—</div></div>
+        <button class="edit-btn" onclick="togglePanel('panel-subusers')">Manage</button>
+      </div>
+      <div class="edit-panel" id="panel-subusers">
+        <div id="subusers-list" class="list-items"></div>
+        <button class="add-btn-sm" onclick="openInviteModal()"><i class="fas fa-user-plus"></i> Invite new sub-user</button>
+        <div class="hint">Sub-users sign in with their own email. Their access is limited to the farms you assign them.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sections / Zones -->
+  <div class="settings-section">
+    <div class="settings-section-title"><i class="fas fa-th-large"></i> Sections / Zones</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-icon" style="background:var(--green-mid)"><i class="fas fa-th-large"></i></div>
+        <div class="settings-row-info"><div class="settings-row-label">Sections</div><div class="settings-row-value" id="val-sections">—</div></div>
+        <button class="edit-btn" id="btn-sections-edit" onclick="togglePanel('panel-sections')">Manage</button>
+      </div>
+      <div class="edit-panel" id="panel-sections">
+        <div id="sections-list" class="list-items"></div>
+        <div class="add-row"><input type="text" id="section-input" class="field-input" placeholder="e.g. House A"><button class="add-btn-sm" onclick="addSection()">Add</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bird Types -->
+  <div class="settings-section">
+    <div class="settings-section-title"><i class="fas fa-feather"></i> Bird Types</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-icon" style="background:var(--orange)"><i class="fas fa-feather"></i></div>
+        <div class="settings-row-info"><div class="settings-row-label">Bird types</div><div class="settings-row-value" id="val-birdtypes">—</div></div>
+        <button class="edit-btn" id="btn-birdtypes-edit" onclick="togglePanel('panel-birdtypes')">Manage</button>
+      </div>
+      <div class="edit-panel" id="panel-birdtypes">
+        <div id="birdtypes-list" class="list-items"></div>
+        <div class="add-row"><input type="text" id="birdtype-input" class="field-input" placeholder="e.g. Turkey"><button class="add-btn-sm" onclick="addBirdType()">Add</button></div>
+        <div class="hint">Used by the Operations form when recording purchases, stock moves, and sales by bird category.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batches -->
+  <div class="settings-section">
+    <div class="settings-section-title"><i class="fas fa-boxes"></i> Batches</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-icon" style="background:var(--blue)"><i class="fas fa-boxes"></i></div>
+        <div class="settings-row-info"><div class="settings-row-label">Batches</div><div class="settings-row-value" id="val-batches">—</div></div>
+        <button class="edit-btn" id="btn-batches-edit" onclick="togglePanel('panel-batches')">Manage</button>
+      </div>
+      <div class="edit-panel" id="panel-batches">
+        <div id="batches-list" class="list-items"></div>
+        <div class="inline-edit">
+          <div class="field-group"><label class="field-label">Batch Name</label><input type="text" id="batch-name" class="field-input"></div>
+          <div class="two-col">
+            <div><label class="field-label">Daily Feed (kg)</label><input type="number" id="batch-daily" class="field-input" step="0.1" min="0"></div>
+            <div><label class="field-label">Qty Animals</label><input type="number" id="batch-qty" class="field-input" min="0"></div>
+          </div>
+          <div class="two-col">
+            <div><label class="field-label">Date In</label><input type="date" id="batch-date" class="field-input"></div>
+            <div><label class="field-label">Breed / Type</label><input type="text" id="batch-breed" class="field-input"></div>
+          </div>
+          <button class="save-btn" onclick="addBatch()"><i class="fas fa-plus"></i> Add Batch</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feed Ingredients -->
+  <div class="settings-section">
+    <div class="settings-section-title"><i class="fas fa-weight"></i> Feed Ingredients</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-icon" style="background:var(--gold-dark)"><i class="fas fa-weight"></i></div>
+        <div class="settings-row-info"><div class="settings-row-label">Ingredients &amp; Ratios</div><div class="settings-row-value" id="val-ratios">—</div></div>
+        <button class="edit-btn" id="btn-ratios-edit" onclick="togglePanel('panel-ratios')">Manage</button>
+      </div>
+      <div class="edit-panel" id="panel-ratios">
+        <div id="ratios-list" class="list-items"></div>
+        <div class="inline-edit">
+          <div class="field-group"><label class="field-label">Ingredient Name</label><input type="text" id="ratio-name" class="field-input"></div>
+          <div class="two-col">
+            <div><label class="field-label">Parts (ratio)</label><input type="number" id="ratio-parts" class="field-input" step="0.1" min="0"></div>
+            <div><label class="field-label">Cost per kg</label><input type="number" id="ratio-cost" class="field-input" step="0.01" min="0"></div>
+          </div>
+          <button class="save-btn" onclick="addRatio()"><i class="fas fa-plus"></i> Add Ingredient</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Danger Zone -->
+  <div class="settings-section" id="sec-danger">
+    <div class="settings-section-title"><i class="fas fa-exclamation-triangle"></i> Danger Zone</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="settings-row-icon" style="background:var(--red)"><i class="fas fa-trash-alt"></i></div>
+        <div class="settings-row-info"><div class="settings-row-label">Delete this farm</div><div class="settings-row-value">Permanently removes the farm record and its logo. Subcollection data is orphaned.</div></div>
+        <button class="danger-btn" id="btn-delete-farm" onclick="openDeleteFarmModal()">Delete</button>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-icon" style="background:var(--brown)"><i class="fas fa-sign-out-alt"></i></div>
+        <div class="settings-row-info"><div class="settings-row-label">Sign Out</div><div class="settings-row-value">End your session on this device</div></div>
+        <button class="edit-btn" onclick="doSignOut()">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+    <nav class="bottom-nav">
+      <div class="bnav-inner">
+        <button class="bnav-btn" data-href="dashboard.html"><i class="fas fa-home"></i><span>Home</span></button>
+        <button class="bnav-btn" data-href="collection.html"><i class="fas fa-egg"></i><span>Collect</span></button>
+        <button class="bnav-btn" data-href="sales.html"><i class="fas fa-shopping-cart"></i><span>Sales</span></button>
+        <button class="bnav-btn" data-href="tasks.html"><i class="fas fa-tasks"></i><span>Tasks</span></button>
+        <button class="bnav-btn active" data-href="settings.html"><i class="fas fa-cog"></i><span>More</span></button>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- Modal: Assign ingredients to batch -->
+<div id="assign-modal" class="modal">
+  <div class="modal-content">
+    <h3 class="modal-title" id="assign-batch-name">Assign Ingredients</h3>
+    <div id="assign-ingredients-list"></div>
+    <div class="mix-summary" id="mix-summary">Add ingredients to see the mix summary.</div>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="save-btn" onclick="saveBatchIngredients()">Save Assignment</button>
+      <button class="cancel-btn" onclick="closeAssignModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create new farm -->
+<div id="create-farm-modal" class="modal">
+  <div class="modal-content">
+    <h3 class="modal-title">Create new farm</h3>
+    <div class="field-group"><label class="field-label">Name</label><input id="nf-name" class="field-input" type="text" placeholder="North Wing Poultry"></div>
+    <div class="two-col">
+      <div><label class="field-label">Location</label><input id="nf-location" class="field-input" type="text"></div>
+      <div><label class="field-label">Currency</label><input id="nf-currency" class="field-input" type="text" value="UGX" maxlength="5"></div>
+    </div>
+    <div class="field-group"><label class="field-label">Farm Type</label>
+      <select id="nf-type" class="field-input">
+        <option value="layer">Layer farm</option>
+        <option value="broiler">Broiler farm</option>
+        <option value="duck">Duck farm</option>
+        <option value="mixed">Mixed poultry</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="save-btn" id="btn-create-farm-confirm" onclick="createFarmConfirm()">Create</button>
+      <button class="cancel-btn" onclick="closeModal('create-farm-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Invite sub-user -->
+<div id="invite-modal" class="modal">
+  <div class="modal-content">
+    <h3 class="modal-title">Invite sub-user</h3>
+    <div class="two-col">
+      <div><label class="field-label">Full Name</label><input id="inv-name" class="field-input" type="text"></div>
+      <div><label class="field-label">Role</label>
+        <select id="inv-role" class="field-input">
+          <option value="viewer">Viewer</option>
+          <option value="editor">Editor</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-group"><label class="field-label">Email</label><input id="inv-email" class="field-input" type="email" autocomplete="off"></div>
+    <div class="field-group"><label class="field-label">Initial Password</label><input id="inv-password" class="field-input" type="password" autocomplete="new-password" placeholder="Min 6 characters"></div>
+    <div class="field-group"><label class="field-label">Farm access</label>
+      <div id="inv-farm-access"></div>
+    </div>
+    <hr style="margin:14px 0; border:none; border-top:1px dashed #c8e6c9;">
+    <div class="field-group"><label class="field-label">Your Password <span style="color:var(--red)">*</span></label>
+      <input id="inv-owner-password" class="field-input" type="password" autocomplete="current-password" placeholder="Your current account password">
+      <div class="hint">Required to sign you back in after the sub-user's account is created.</div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="save-btn" id="btn-invite-confirm" onclick="inviteConfirm()">Create sub-user</button>
+      <button class="cancel-btn" onclick="closeModal('invite-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Edit sub-user -->
+<div id="edit-sub-modal" class="modal">
+  <div class="modal-content">
+    <h3 class="modal-title">Edit sub-user</h3>
+    <div class="field-group"><label class="field-label">Name</label><input id="es-name" class="field-input" type="text"></div>
+    <div class="field-group"><label class="field-label">Role</label>
+      <select id="es-role" class="field-input">
+        <option value="viewer">Viewer</option>
+        <option value="editor">Editor</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <div class="field-group"><label class="field-label">Farm access</label>
+      <div id="es-farm-access"></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="save-btn" onclick="editSubConfirm()">Save</button>
+      <button class="cancel-btn" onclick="closeModal('edit-sub-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirm delete farm -->
+<div id="delete-farm-modal" class="modal">
+  <div class="modal-content">
+    <h3 class="modal-title" style="color:var(--red)">Delete farm</h3>
+    <p style="font-size:0.88rem; line-height:1.5; margin-bottom:12px;">You're about to delete <strong id="df-farm-name">—</strong>. This removes the farm record and its logo. To confirm, type the farm name exactly:</p>
+    <input id="df-typed-name" class="field-input" type="text" placeholder="Type the farm name">
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="danger-btn" id="btn-delete-confirm" disabled onclick="deleteFarmConfirm()">Delete forever</button>
+      <button class="cancel-btn" onclick="closeModal('delete-farm-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import {
+    requireAuth, fbSignOut, cacheSet, invalidateFarmCache,
+    fbUpdateFarm, fbSetActiveFarm, fbCreateFarm, fbDeleteFarm,
+    fbUploadLogo, fbDeleteLogo,
+    fbAddSubUser, fbUpdateSubUser, fbDeleteSubUser, fbListSubUsers
+  } from './firebase.js';
+
+  // Local fallback. Keep in sync with DEFAULT_BIRD_TYPES in firebase.js.
+  // Defined locally (not imported) so settings.html still loads if the
+  // deployed firebase.js is older than this page.
+  const DEFAULT_BIRD_TYPES = [
+    { id: 'layer',   name: 'Layer',   icon: 'fa-egg' },
+    { id: 'broiler', name: 'Broiler', icon: 'fa-drumstick-bite' },
+    { id: 'duck',    name: 'Duck',    icon: 'fa-feather' }
+  ];
+
+  // Migrate any legacy farm.type values (pigs / cattle / goats / poultry) onto
+  // the new poultry-only set. Used when populating the Profile editor so the
+  // dropdown never shows a value that isn't an option.
+  function migrateFarmType(t) {
+    const v = String(t || '').toLowerCase();
+    if (v === 'layer' || v === 'broiler' || v === 'duck' || v === 'mixed' || v === 'other') return v;
+    if (v === 'poultry') return 'mixed';
+    return 'other'; // pigs, cattle, goats, blank, anything else
+  }
+
+  // ── Module state ──────────────────────────────────────────────────
+  let user, profile, farm, farmId, allFarms, isOwner, roleOnFarm;
+  let subUsers = [];
+  let editingBatchId = null;
+  let editingRatioId = null;
+  let editingSectionId = null;
+  let currentBatchIdAssign = null;
+  let editingSubEmail = null;
+
+  // ── Boot ──────────────────────────────────────────────────────────
+  requireAuth(async (ctx) => {
+    user = ctx.user; profile = ctx.profile; farm = ctx.farm || {};
+    farmId = ctx.farmId; allFarms = ctx.allFarms || []; isOwner = ctx.isOwner;
+    roleOnFarm = ctx.roleOnFarm || 'viewer';
+
+    // Ensure missing arrays exist locally so renderers don't explode.
+    // birdTypes lazy-seeds with the defaults so legacy farms (created before
+    // this field existed) still show a sensible category list.
+    farm.sections         ||= [];
+    farm.batches          ||= [];
+    farm.ratios           ||= [];
+    farm.batchIngredients ||= {};
+    farm.members          ||= [];
+    if (!Array.isArray(farm.birdTypes) || farm.birdTypes.length === 0) {
+      farm.birdTypes = DEFAULT_BIRD_TYPES.map(t => ({ ...t }));
+    }
+
+    if (isOwner && roleOnFarm === 'owner') {
+      try { subUsers = await fbListSubUsers(user.email); } catch(e) { subUsers = []; }
+    }
+
+    applyBrand();
+    applyGating();
+    renderAll();
+  });
+
+  // ── Toast + utilities ─────────────────────────────────────────────
+  function toast(msg, isError) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-text').textContent = msg;
+    t.classList.toggle('error', !!isError);
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+  window.togglePanel = (id) => document.getElementById(id).classList.toggle('open');
+  window.closeModal  = (id) => document.getElementById(id).classList.remove('open');
+  function openModal(id)    { document.getElementById(id).classList.add('open'); }
+
+  function canEdit(section) {
+    if (!roleOnFarm) return false;
+    if (roleOnFarm === 'viewer') return false;
+    if (roleOnFarm === 'owner')  return true;
+    if (roleOnFarm === 'admin')  return !['subusers','danger'].includes(section);
+    if (roleOnFarm === 'editor') return !['subusers','danger','farms-list'].includes(section);
+    return false;
+  }
+
+  function applyBrand() {
+    // Sidebar brand keeps the FarmBase wordmark; the active farm name
+    // is shown in the user-info row at the bottom of the sidebar.
+    const brand = document.getElementById('farm-brand-name');
+    if (brand) brand.innerHTML = 'Farm<span>Base</span>';
+
+    // Hidden legacy img kept so any old code that touched it doesn't crash.
+    const img = document.getElementById('farm-logo-img');
+    if (img) {
+      if (farm.logoUrl) img.src = farm.logoUrl;
+      else img.removeAttribute('src');
+    }
+
+    // Sidebar logo mark — render the farm logo as a tile background, fall
+    // back to the egg glyph when no logo is set.
+    const mark = document.getElementById('sb-logo-mark');
+    if (mark) {
+      if (farm.logoUrl) {
+        mark.innerHTML = '';
+        mark.style.backgroundImage = `url('${farm.logoUrl}')`;
+      } else {
+        mark.style.backgroundImage = '';
+        mark.innerHTML = '<i class="fas fa-egg"></i>';
+      }
+    }
+
+    // Sidebar + topbar avatar initials from the signed-in profile.
+    const initials = ((profile && profile.name) || (user && user.email) || 'U')
+      .trim().split(/\s+/).map(s => s[0]).join('').slice(0,2).toUpperCase();
+    const sbAv = document.getElementById('sb-avatar'); if (sbAv) sbAv.textContent = initials;
+    const tbAv = document.getElementById('topbar-avatar'); if (tbAv) tbAv.textContent = initials;
+    const sbName = document.getElementById('sb-name');
+    if (sbName) sbName.textContent = (profile && profile.name) || (user && user.email) || 'User';
+    const sbRole = document.getElementById('sb-role');
+    if (sbRole) sbRole.textContent = farm.name || 'Farm';
+
+    const role = (roleOnFarm || 'viewer').toLowerCase();
+    document.getElementById('page-sub').innerHTML =
+      (farm.name ? `You are on <strong>${escapeHtml(farm.name)}</strong>` : 'No farm selected') +
+      `<span class="role-pill ${role}">${role}</span>`;
+  }
+
+  function applyGating() {
+    // Hide whole sections the user can't touch.
+    document.getElementById('sec-subusers').classList.toggle('hidden', !canEdit('subusers'));
+    document.getElementById('sec-farms-list').classList.toggle('hidden', !canEdit('farms-list') && allFarms.length <= 1);
+    document.getElementById('sec-danger').classList.toggle('hidden', !canEdit('danger'));
+
+    // Disable specific buttons for editors/viewers
+    setDisabled('btn-profile-edit',  !canEdit('profile'));
+    setDisabled('btn-logo-edit',     !canEdit('logo'));
+    setDisabled('btn-sections-edit', !canEdit('sections'));
+    setDisabled('btn-birdtypes-edit',!canEdit('birdtypes'));
+    setDisabled('btn-batches-edit',  !canEdit('batches'));
+    setDisabled('btn-ratios-edit',   !canEdit('ratios'));
+    setDisabled('btn-create-farm',   !canEdit('farms-list'));
+    setDisabled('btn-delete-farm',   !canEdit('danger'));
+    setDisabled('btn-upload-logo',   !canEdit('logo'));
+    setDisabled('btn-remove-logo',   !canEdit('logo'));
+  }
+  function setDisabled(id, disabled) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (disabled) { el.setAttribute('disabled', ''); el.style.opacity = 0.45; el.style.pointerEvents = 'none'; }
+    else          { el.removeAttribute('disabled'); el.style.opacity = ''; el.style.pointerEvents = ''; }
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+      .replaceAll('"','&quot;').replaceAll("'",'&#39;');
+  }
+
+  // ── Persistence helper ────────────────────────────────────────────
+  async function saveFarmPatch(patch, successMsg) {
+    if (!canEdit('profile') && !canEdit('batches') && !canEdit('ratios') && !canEdit('sections') && !canEdit('logo') && !canEdit('birdtypes')) {
+      toast('You do not have permission', true); return false;
+    }
+    Object.assign(farm, patch);
+    try {
+      await fbUpdateFarm(farmId, patch);
+      invalidateFarmCache(farmId);
+      cacheSet('farm_' + farmId, farm);
+      if (successMsg) toast(successMsg + ' ✓');
+      return true;
+    } catch(e) {
+      console.error(e);
+      toast('Save failed: ' + (e.message || e), true);
+      return false;
+    }
+  }
+
+  // ── Active farm switcher ──────────────────────────────────────────
+  function renderSwitcher() {
+    const sec = document.getElementById('sec-switcher');
+    if (allFarms.length <= 1) { sec.classList.add('hidden'); return; }
+    sec.classList.remove('hidden');
+    document.getElementById('current-farm-label').textContent = farm.name || farmId || '';
+    const sel = document.getElementById('farm-switcher');
+    sel.innerHTML = allFarms.map(f =>
+      `<option value="${escapeHtml(f.id)}" ${f.id === farmId ? 'selected' : ''}>${escapeHtml(f.name || f.id)}</option>`
+    ).join('');
+    sel.onchange = async () => {
+      const newId = sel.value;
+      try {
+        await fbSetActiveFarm(user.email, newId);
+        toast('Switching farm…');
+        location.reload();
+      } catch(e) { toast('Switch failed: ' + e.message, true); }
+    };
+  }
+
+  // ── Profile ───────────────────────────────────────────────────────
+  function renderProfile() {
+    document.getElementById('val-farm-name').textContent = farm.name || '—';
+    const meta = [farm.location, farm.currency, farm.type].filter(Boolean).join(' · ');
+    document.getElementById('val-farm-meta').textContent = meta || '—';
+    document.getElementById('prof-name').value     = farm.name || '';
+    document.getElementById('prof-location').value = farm.location || '';
+    document.getElementById('prof-currency').value = farm.currency || 'UGX';
+    document.getElementById('prof-type').value     = migrateFarmType(farm.type);
+  }
+  window.saveProfile = async function() {
+    const name     = document.getElementById('prof-name').value.trim();
+    const location = document.getElementById('prof-location').value.trim();
+    const currency = (document.getElementById('prof-currency').value.trim() || 'UGX').toUpperCase();
+    const type     = document.getElementById('prof-type').value;
+    if (!name) return toast('Farm name is required', true);
+    const ok = await saveFarmPatch({ name, location, currency, type }, 'Profile saved');
+    if (ok) {
+      applyBrand(); renderProfile(); renderSwitcher(); renderFarmsList();
+      togglePanel('panel-profile');
+    }
+  };
+
+  // ── Logo ──────────────────────────────────────────────────────────
+  function renderLogoPreview() {
+    const input   = document.getElementById('logo-input');
+    const preview = document.getElementById('logo-preview');
+    if (farm.logoUrl) { preview.src = farm.logoUrl; preview.style.display = 'block'; }
+    else              { preview.style.display = 'none'; preview.removeAttribute('src'); }
+    input.onchange = () => {
+      const f = input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (e) => { preview.src = e.target.result; preview.style.display = 'block'; };
+      r.readAsDataURL(f);
+    };
+  }
+  window.uploadLogo = async function() {
+    if (!canEdit('logo')) return;
+    const f = document.getElementById('logo-input').files[0];
+    if (!f) return toast('Pick an image first', true);
+    const btn = document.getElementById('btn-upload-logo');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner-sm"></span> Uploading…';
+    try {
+      const { url, path } = await fbUploadLogo(farmId, f);
+      await saveFarmPatch({ logoUrl: url, logoPath: path }, 'Logo uploaded');
+      applyBrand(); renderLogoPreview();
+    } catch(e) {
+      toast('Upload failed: ' + (e.message || e), true);
+    } finally {
+      btn.disabled = false; btn.innerHTML = 'Upload';
+    }
+  };
+  window.removeLogo = async function() {
+    if (!canEdit('logo')) return;
+    if (!farm.logoUrl) return toast('No logo to remove', true);
+    if (!confirm('Remove the current logo?')) return;
+    try {
+      if (farm.logoPath) await fbDeleteLogo(farm.logoPath);
+      await saveFarmPatch({ logoUrl: '', logoPath: '' }, 'Logo removed');
+      applyBrand(); renderLogoPreview();
+    } catch(e) { toast('Remove failed: ' + e.message, true); }
+  };
+
+  // ── Farms you manage ──────────────────────────────────────────────
+  function renderFarmsList() {
+    document.getElementById('val-farms-count').textContent =
+      allFarms.length + ' farm' + (allFarms.length !== 1 ? 's' : '');
+    const list = document.getElementById('farms-list');
+    if (!allFarms.length) { list.innerHTML = '<div class="empty-hint">No farms yet.</div>'; return; }
+    list.innerHTML = allFarms.map(f => {
+      const active = f.id === farmId;
+      const logoStyle = f.logoUrl ? `background-image:url('${escapeHtml(f.logoUrl)}')` : '';
+      const canDelete = canEdit('danger') && isOwner && f.ownerEmail === user.email;
+      return `
+        <div class="farm-card ${active ? 'active' : ''}">
+          <div class="farm-card-logo" style="${logoStyle}"></div>
+          <div class="item-info">
+            <div class="item-name">${escapeHtml(f.name || '—')} ${active ? '<span class="role-pill owner">active</span>' : ''}</div>
+            <div class="item-meta">${escapeHtml([f.location, f.currency, f.type].filter(Boolean).join(' · ') || '—')}</div>
+          </div>
+          ${active ? '' : `<button class="switch-btn" onclick="switchFarm('${escapeHtml(f.id)}')">Switch</button>`}
+          ${canDelete && !active ? `<button class="item-del" onclick="openDeleteFarmModalFor('${escapeHtml(f.id)}')"><i class="fas fa-times"></i></button>` : ''}
+        </div>`;
+    }).join('');
+  }
+  window.switchFarm = async function(id) {
+    try {
+      await fbSetActiveFarm(user.email, id);
+      toast('Switching…');
+      location.reload();
+    } catch(e) { toast('Switch failed: ' + e.message, true); }
+  };
+
+  // ── Create farm ───────────────────────────────────────────────────
+  window.openCreateFarmModal = function() {
+    if (!canEdit('farms-list')) return;
+    document.getElementById('nf-name').value = '';
+    document.getElementById('nf-location').value = '';
+    document.getElementById('nf-currency').value = farm.currency || 'UGX';
+    document.getElementById('nf-type').value = 'mixed';
+    openModal('create-farm-modal');
+  };
+  window.createFarmConfirm = async function() {
+    const name     = document.getElementById('nf-name').value.trim();
+    const location = document.getElementById('nf-location').value.trim();
+    const currency = (document.getElementById('nf-currency').value.trim() || 'UGX').toUpperCase();
+    const type     = document.getElementById('nf-type').value;
+    if (!name) return toast('Farm name is required', true);
+    const btn = document.getElementById('btn-create-farm-confirm');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner-sm"></span> Creating…';
+    try {
+      const newId = await fbCreateFarm(user.email, { name, location, currency, type });
+      toast('Farm created — switching…');
+      await fbSetActiveFarm(user.email, newId);
+      location.reload();
+    } catch(e) {
+      toast('Create failed: ' + e.message, true);
+      btn.disabled = false; btn.innerHTML = 'Create';
+    }
+  };
+
+  // ── Delete farm ───────────────────────────────────────────────────
+  let deleteTargetId = null;
+  window.openDeleteFarmModal = function() {
+    if (!canEdit('danger')) return;
+    openDeleteFarmModalFor(farmId);
+  };
+  window.openDeleteFarmModalFor = function(id) {
+    const f = allFarms.find(x => x.id === id);
+    if (!f) return;
+    deleteTargetId = id;
+    document.getElementById('df-farm-name').textContent = f.name || id;
+    document.getElementById('df-typed-name').value = '';
+    document.getElementById('btn-delete-confirm').disabled = true;
+    openModal('delete-farm-modal');
+    document.getElementById('df-typed-name').oninput = (e) => {
+      document.getElementById('btn-delete-confirm').disabled = e.target.value.trim() !== (f.name || id);
+    };
+  };
+  window.deleteFarmConfirm = async function() {
+    if (!deleteTargetId) return;
+    const btn = document.getElementById('btn-delete-confirm');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner-sm"></span> Deleting…';
+    try {
+      await fbDeleteFarm(deleteTargetId);
+      toast('Farm deleted');
+      location.reload();
+    } catch(e) {
+      toast('Delete failed: ' + e.message, true);
+      btn.disabled = false; btn.innerHTML = 'Delete forever';
+    }
+  };
+
+  // ── Sub-users ─────────────────────────────────────────────────────
+  function renderSubUsers() {
+    const el = document.getElementById('val-subusers');
+    el.textContent = subUsers.length + ' sub-user' + (subUsers.length !== 1 ? 's' : '');
+    const list = document.getElementById('subusers-list');
+    if (!subUsers.length) { list.innerHTML = '<div class="empty-hint">No sub-users yet.</div>'; return; }
+    list.innerHTML = subUsers.map(u => {
+      const farmsForUser = (u.farmIds || []).map(fid => {
+        const f = allFarms.find(x => x.id === fid);
+        return f ? f.name : fid;
+      });
+      const role = (u.role || 'viewer').toLowerCase();
+      return `
+        <div class="subuser-card">
+          <i class="fas fa-user-circle" style="font-size:1.8rem;color:var(--green-mid)"></i>
+          <div class="item-info">
+            <div class="item-name">${escapeHtml(u.name || '—')} <span class="role-pill ${role}">${role}</span></div>
+            <div class="item-meta">${escapeHtml(u.email)}</div>
+            <div style="margin-top:4px;">${farmsForUser.map(n => `<span class="batch-pill">${escapeHtml(n)}</span>`).join('') || '<span class="item-meta">no farm access</span>'}</div>
+          </div>
+          <button class="item-edit" onclick="openEditSubModal('${escapeHtml(u.email)}')"><i class="fas fa-pen"></i></button>
+          <button class="item-del"  onclick="deleteSubUser('${escapeHtml(u.email)}')"><i class="fas fa-trash"></i></button>
+        </div>`;
+    }).join('');
+  }
+
+  function farmAccessCheckboxes(containerId, selectedIds) {
+    const host = document.getElementById(containerId);
+    if (!allFarms.length) { host.innerHTML = '<div class="empty-hint">No farms to grant access to. Create one first.</div>'; return; }
+    host.innerHTML = allFarms.map(f => `
+      <label class="checkbox-row">
+        <input type="checkbox" data-farm="${escapeHtml(f.id)}" ${selectedIds.includes(f.id) ? 'checked' : ''}>
+        <span>${escapeHtml(f.name || f.id)}</span>
+      </label>`).join('');
+  }
+  function readFarmAccess(containerId) {
+    return Array.from(document.querySelectorAll(`#${containerId} input[type=checkbox]:checked`))
+      .map(cb => cb.dataset.farm);
+  }
+
+  window.openInviteModal = function() {
+    if (!canEdit('subusers')) return;
+    ['inv-name','inv-email','inv-password','inv-owner-password'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('inv-role').value = 'viewer';
+    farmAccessCheckboxes('inv-farm-access', farmId ? [farmId] : []);
+    openModal('invite-modal');
+  };
+  window.inviteConfirm = async function() {
+    const name     = document.getElementById('inv-name').value.trim();
+    const email    = document.getElementById('inv-email').value.trim().toLowerCase();
+    const password = document.getElementById('inv-password').value;
+    const role     = document.getElementById('inv-role').value;
+    const farmIdsGranted = readFarmAccess('inv-farm-access');
+    const parentPassword = document.getElementById('inv-owner-password').value;
+    if (!name || !email || !password || !parentPassword) return toast('All fields with * are required', true);
+    if (password.length < 6) return toast('Password must be at least 6 characters', true);
+
+    const btn = document.getElementById('btn-invite-confirm');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner-sm"></span> Creating…';
+    try {
+      await fbAddSubUser({
+        parentEmail: user.email, parentPassword,
+        name, email, password, role, farmIds: farmIdsGranted
+      });
+      toast('Sub-user created ✓');
+      closeModal('invite-modal');
+      // Refresh list — re-auth completed so we're signed back in
+      subUsers = await fbListSubUsers(user.email);
+      renderSubUsers();
+    } catch(e) {
+      toast('Invite failed: ' + (e.message || e), true);
+    } finally {
+      btn.disabled = false; btn.innerHTML = 'Create sub-user';
+    }
+  };
+
+  window.openEditSubModal = function(email) {
+    if (!canEdit('subusers')) return;
+    const u = subUsers.find(x => x.email === email);
+    if (!u) return;
+    editingSubEmail = email;
+    document.getElementById('es-name').value = u.name || '';
+    document.getElementById('es-role').value = u.role || 'viewer';
+    farmAccessCheckboxes('es-farm-access', u.farmIds || []);
+    openModal('edit-sub-modal');
+  };
+  window.editSubConfirm = async function() {
+    if (!editingSubEmail) return;
+    const name  = document.getElementById('es-name').value.trim();
+    const role  = document.getElementById('es-role').value;
+    const ids   = readFarmAccess('es-farm-access');
+    try {
+      await fbUpdateSubUser(editingSubEmail, { name, role, farmIds: ids });
+      toast('Sub-user updated ✓');
+      closeModal('edit-sub-modal');
+      subUsers = await fbListSubUsers(user.email);
+      renderSubUsers();
+    } catch(e) { toast('Update failed: ' + e.message, true); }
+  };
+  window.deleteSubUser = async function(email) {
+    if (!canEdit('subusers')) return;
+    if (!confirm('Remove ' + email + '? Their profile and farm access will be deleted.')) return;
+    try {
+      await fbDeleteSubUser(email);
+      toast('Sub-user removed');
+      subUsers = await fbListSubUsers(user.email);
+      renderSubUsers();
+    } catch(e) { toast('Remove failed: ' + e.message, true); }
+  };
+
+  // ── Sections ──────────────────────────────────────────────────────
+  function renderSections() {
+    const count = farm.sections.length;
+    document.getElementById('val-sections').textContent = count + ' section' + (count !== 1 ? 's' : '');
+    const list = document.getElementById('sections-list');
+    if (!count) { list.innerHTML = '<div class="empty-hint">No sections yet.</div>'; return; }
+    list.innerHTML = farm.sections.map((s, i) => {
+      if (editingSectionId === s.id) {
+        return `
+          <div class="inline-edit" style="margin-bottom:4px;">
+            <input id="sec-edit-${s.id}" class="field-input" value="${escapeHtml(s.name)}">
+            <div style="margin-top:8px;display:flex;gap:6px;"><button class="save-btn" onclick="saveSectionEdit('${escapeHtml(s.id)}')">Save</button><button class="cancel-btn" onclick="cancelSectionEdit()">Cancel</button></div>
+          </div>`;
+      }
+      const canMut = canEdit('sections');
+      return `
+        <div class="list-item">
+          <div style="width:24px;height:24px;background:var(--green-pale);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;">${i+1}</div>
+          <div class="item-info"><div class="item-name">${escapeHtml(s.name)}</div></div>
+          ${canMut ? `<button class="item-edit" onclick="editSection('${escapeHtml(s.id)}')"><i class="fas fa-pen"></i></button>` : ''}
+          ${canMut ? `<button class="item-del"  onclick="removeSection('${escapeHtml(s.id)}')"><i class="fas fa-times"></i></button>` : ''}
+        </div>`;
+    }).join('');
+  }
+  window.addSection = async function() {
+    if (!canEdit('sections')) return;
+    const name = document.getElementById('section-input').value.trim();
+    if (!name) return;
+    const sections = [...farm.sections, { id: 's_' + Date.now(), name }];
+    if (await saveFarmPatch({ sections }, 'Section added')) {
+      document.getElementById('section-input').value = '';
+      renderSections();
+    }
+  };
+  window.removeSection = async function(id) {
+    if (!canEdit('sections')) return;
+    if (!confirm('Remove section?')) return;
+    const sections = farm.sections.filter(s => s.id !== id);
+    if (await saveFarmPatch({ sections }, 'Section removed')) renderSections();
+  };
+  window.editSection = function(id) { editingSectionId = id; renderSections(); };
+  window.cancelSectionEdit = function() { editingSectionId = null; renderSections(); };
+  window.saveSectionEdit = async function(id) {
+    const name = document.getElementById('sec-edit-' + id).value.trim();
+    if (!name) return toast('Name required', true);
+    const sections = farm.sections.map(s => s.id === id ? { ...s, name } : s);
+    if (await saveFarmPatch({ sections }, 'Section saved')) {
+      editingSectionId = null; renderSections();
+    }
+  };
+
+  // ── Bird Types (poultry categories used by opps.html) ─────────────
+  let editingBirdTypeId = null;
+  function renderBirdTypes() {
+    const types = farm.birdTypes || [];
+    document.getElementById('val-birdtypes').textContent =
+      types.length + ' type' + (types.length !== 1 ? 's' : '') +
+      (types.length ? ' · ' + types.map(t => t.name).slice(0, 3).join(', ') + (types.length > 3 ? '…' : '') : '');
+    const list = document.getElementById('birdtypes-list');
+    if (!types.length) { list.innerHTML = '<div class="empty-hint">No bird types yet.</div>'; return; }
+    list.innerHTML = types.map((t, i) => {
+      if (editingBirdTypeId === t.id) {
+        return `
+          <div class="inline-edit" style="margin-bottom:4px;">
+            <input id="bt-edit-${escapeHtml(t.id)}" class="field-input" value="${escapeHtml(t.name)}">
+            <div style="margin-top:8px;display:flex;gap:6px;"><button class="save-btn" onclick="saveBirdTypeEdit('${escapeHtml(t.id)}')">Save</button><button class="cancel-btn" onclick="cancelBirdTypeEdit()">Cancel</button></div>
+          </div>`;
+      }
+      const canMut = canEdit('birdtypes');
+      const icon = t.icon ? `<i class="fas ${escapeHtml(t.icon)}"></i>` : (i + 1);
+      return `
+        <div class="list-item">
+          <div style="width:28px;height:28px;background:var(--orange-pale);color:var(--orange);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;">${icon}</div>
+          <div class="item-info"><div class="item-name">${escapeHtml(t.name)}</div></div>
+          ${canMut ? `<button class="item-edit" onclick="editBirdType('${escapeHtml(t.id)}')"><i class="fas fa-pen"></i></button>` : ''}
+          ${canMut ? `<button class="item-del"  onclick="removeBirdType('${escapeHtml(t.id)}')"><i class="fas fa-times"></i></button>` : ''}
+        </div>`;
+    }).join('');
+  }
+  window.addBirdType = async function() {
+    if (!canEdit('birdtypes')) return;
+    const name = document.getElementById('birdtype-input').value.trim();
+    if (!name) return;
+    // Slug-style id from the name; suffix with timestamp on collision so two
+    // entries with the same display name still get unique ids.
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'type';
+    let id = slug;
+    if ((farm.birdTypes || []).some(t => t.id === id)) id = slug + '_' + Date.now().toString(36);
+    const birdTypes = [...(farm.birdTypes || []), { id, name, icon: 'fa-feather' }];
+    if (await saveFarmPatch({ birdTypes }, 'Bird type added')) {
+      document.getElementById('birdtype-input').value = '';
+      renderBirdTypes();
+    }
+  };
+  window.removeBirdType = async function(id) {
+    if (!canEdit('birdtypes')) return;
+    if (!confirm('Remove bird type?')) return;
+    const birdTypes = (farm.birdTypes || []).filter(t => t.id !== id);
+    if (await saveFarmPatch({ birdTypes }, 'Bird type removed')) renderBirdTypes();
+  };
+  window.editBirdType = function(id) { editingBirdTypeId = id; renderBirdTypes(); };
+  window.cancelBirdTypeEdit = function() { editingBirdTypeId = null; renderBirdTypes(); };
+  window.saveBirdTypeEdit = async function(id) {
+    const name = document.getElementById('bt-edit-' + id).value.trim();
+    if (!name) return toast('Name required', true);
+    const birdTypes = (farm.birdTypes || []).map(t => t.id === id ? { ...t, name } : t);
+    if (await saveFarmPatch({ birdTypes }, 'Bird type saved')) {
+      editingBirdTypeId = null; renderBirdTypes();
+    }
+  };
+
+  // ── Batches ───────────────────────────────────────────────────────
+  function renderBatches() {
+    const count = farm.batches.length;
+    document.getElementById('val-batches').textContent = count + ' batch' + (count !== 1 ? 'es' : '');
+    const list = document.getElementById('batches-list');
+    if (!count) { list.innerHTML = '<div class="empty-hint">No batches yet.</div>'; return; }
+    list.innerHTML = farm.batches.map(b => {
+      if (editingBatchId === b.id) {
+        return `
+          <div class="inline-edit" style="margin-bottom:4px;">
+            <div class="field-group"><label class="field-label">Name</label><input id="be-name-${b.id}" class="field-input" value="${escapeHtml(b.name)}"></div>
+            <div class="two-col">
+              <div><label class="field-label">Daily Feed (kg)</label><input id="be-daily-${b.id}" class="field-input" type="number" step="0.1" value="${b.daily ?? ''}"></div>
+              <div><label class="field-label">Qty Animals</label><input id="be-qty-${b.id}" class="field-input" type="number" value="${b.qty ?? ''}"></div>
+            </div>
+            <div class="two-col">
+              <div><label class="field-label">Date In</label><input id="be-date-${b.id}" class="field-input" type="date" value="${escapeHtml(b.date || '')}"></div>
+              <div><label class="field-label">Breed</label><input id="be-breed-${b.id}" class="field-input" value="${escapeHtml(b.breed || '')}"></div>
+            </div>
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="save-btn" onclick="saveBatchEdit('${escapeHtml(b.id)}')">Save</button>
+              <button class="cancel-btn" onclick="cancelBatchEdit()">Cancel</button>
+            </div>
+          </div>`;
+      }
+      const hasMix = (farm.batchIngredients[b.id] || []).length > 0;
+      const canMut = canEdit('batches');
+      return `
+        <div class="list-item">
+          <div class="item-info">
+            <div class="item-name">${escapeHtml(b.name)}${b.breed ? ' · ' + escapeHtml(b.breed) : ''}</div>
+            <div class="item-meta">${b.qty || 0} animals · ${b.daily || 0} kg/day${b.date ? ' · In: ' + escapeHtml(b.date) : ''}${hasMix ? ' · 🧪 custom mix' : ''}</div>
+          </div>
+          ${canMut ? `<button class="item-edit" onclick="openAssignIngredients('${escapeHtml(b.id)}')" title="Mix"><i class="fas fa-flask"></i></button>` : ''}
+          ${canMut ? `<button class="item-edit" onclick="editBatch('${escapeHtml(b.id)}')" title="Edit"><i class="fas fa-pen"></i></button>` : ''}
+          ${canMut ? `<button class="item-del"  onclick="removeBatch('${escapeHtml(b.id)}')" title="Delete"><i class="fas fa-times"></i></button>` : ''}
+        </div>`;
+    }).join('');
+  }
+  window.addBatch = async function() {
+    if (!canEdit('batches')) return;
+    const name = document.getElementById('batch-name').value.trim();
+    if (!name) return toast('Batch name required', true);
+    const newBatch = {
+      id: 'b_' + Date.now(), name,
+      daily: parseFloat(document.getElementById('batch-daily').value) || 0,
+      qty:   parseInt(document.getElementById('batch-qty').value)     || 0,
+      date:  document.getElementById('batch-date').value,
+      breed: document.getElementById('batch-breed').value.trim()
+    };
+    const batches = [...farm.batches, newBatch];
+    if (await saveFarmPatch({ batches }, 'Batch added')) {
+      ['batch-name','batch-daily','batch-qty','batch-date','batch-breed']
+        .forEach(id => document.getElementById(id).value = '');
+      renderBatches();
+    }
+  };
+  window.editBatch = function(id) { editingBatchId = id; renderBatches(); };
+  window.cancelBatchEdit = function() { editingBatchId = null; renderBatches(); };
+  window.saveBatchEdit = async function(id) {
+    const name = document.getElementById('be-name-' + id).value.trim();
+    if (!name) return toast('Batch name required', true);
+    const patch = {
+      name,
+      daily: parseFloat(document.getElementById('be-daily-' + id).value) || 0,
+      qty:   parseInt(document.getElementById('be-qty-'   + id).value)   || 0,
+      date:  document.getElementById('be-date-'  + id).value,
+      breed: document.getElementById('be-breed-' + id).value.trim()
+    };
+    const batches = farm.batches.map(b => b.id === id ? { ...b, ...patch } : b);
+    if (await saveFarmPatch({ batches }, 'Batch saved')) {
+      editingBatchId = null; renderBatches();
+    }
+  };
+  window.removeBatch = async function(id) {
+    if (!canEdit('batches')) return;
+    if (!confirm('Remove batch and its ingredient assignment?')) return;
+    const batches = farm.batches.filter(b => b.id !== id);
+    const batchIngredients = { ...farm.batchIngredients };
+    delete batchIngredients[id];
+    if (await saveFarmPatch({ batches, batchIngredients }, 'Batch removed')) renderBatches();
+  };
+
+  // ── Ratios (Ingredients) ──────────────────────────────────────────
+  function renderRatios() {
+    const count = farm.ratios.length;
+    const total = farm.ratios.reduce((s,r) => s + (r.parts || 0), 0);
+    document.getElementById('val-ratios').textContent =
+      count + ' ingredient' + (count !== 1 ? 's' : '') + (total ? ' · ' + total + ' parts' : '');
+    const list = document.getElementById('ratios-list');
+    if (!count) { list.innerHTML = '<div class="empty-hint">No ingredients yet.</div>'; return; }
+    list.innerHTML = farm.ratios.map(r => {
+      if (editingRatioId === r.id) {
+        return `
+          <div class="inline-edit" style="margin-bottom:4px;">
+            <div class="field-group"><label class="field-label">Name</label><input id="re-name-${r.id}" class="field-input" value="${escapeHtml(r.name)}"></div>
+            <div class="two-col">
+              <div><label class="field-label">Parts</label><input id="re-parts-${r.id}" class="field-input" type="number" step="0.1" value="${r.parts ?? ''}"></div>
+              <div><label class="field-label">Cost / kg</label><input id="re-cost-${r.id}" class="field-input" type="number" step="0.01" value="${r.cost ?? ''}"></div>
+            </div>
+            <div style="margin-top:8px;display:flex;gap:6px;">
+              <button class="save-btn" onclick="saveRatioEdit('${escapeHtml(r.id)}')">Save</button>
+              <button class="cancel-btn" onclick="cancelRatioEdit()">Cancel</button>
+            </div>
+          </div>`;
+      }
+      const pct = total ? ((r.parts / total) * 100).toFixed(1) : '0.0';
+      const canMut = canEdit('ratios');
+      return `
+        <div class="list-item">
+          <div class="item-info">
+            <div class="item-name">${escapeHtml(r.name)} <span style="font-weight:400;font-size:0.75rem;color:var(--gray-mid);">(${pct}%)</span></div>
+            <div class="item-meta">${r.cost ? (farm.currency || 'UGX') + ' ' + Number(r.cost).toLocaleString() + '/kg' : 'No cost set'} · ${r.parts || 0} parts</div>
+          </div>
+          ${canMut ? `<button class="item-edit" onclick="editRatio('${escapeHtml(r.id)}')"><i class="fas fa-pen"></i></button>` : ''}
+          ${canMut ? `<button class="item-del"  onclick="removeRatio('${escapeHtml(r.id)}')"><i class="fas fa-times"></i></button>` : ''}
+        </div>`;
+    }).join('');
+  }
+  window.addRatio = async function() {
+    if (!canEdit('ratios')) return;
+    const name  = document.getElementById('ratio-name').value.trim();
+    const parts = parseFloat(document.getElementById('ratio-parts').value) || 0;
+    if (!name || parts <= 0) return toast('Name and parts > 0 required', true);
+    const newRatio = {
+      id: 'r_' + Date.now(), name, parts,
+      cost: parseFloat(document.getElementById('ratio-cost').value) || 0
+    };
+    const ratios = [...farm.ratios, newRatio];
+    if (await saveFarmPatch({ ratios }, 'Ingredient added')) {
+      ['ratio-name','ratio-parts','ratio-cost'].forEach(id => document.getElementById(id).value = '');
+      renderRatios();
+    }
+  };
+  window.editRatio = function(id) { editingRatioId = id; renderRatios(); };
+  window.cancelRatioEdit = function() { editingRatioId = null; renderRatios(); };
+  window.saveRatioEdit = async function(id) {
+    const name  = document.getElementById('re-name-' + id).value.trim();
+    const parts = parseFloat(document.getElementById('re-parts-' + id).value) || 0;
+    const cost  = parseFloat(document.getElementById('re-cost-'  + id).value) || 0;
+    if (!name || parts <= 0) return toast('Name and parts > 0 required', true);
+    const ratios = farm.ratios.map(r => r.id === id ? { ...r, name, parts, cost } : r);
+    if (await saveFarmPatch({ ratios }, 'Ingredient saved')) {
+      editingRatioId = null; renderRatios();
+    }
+  };
+  window.removeRatio = async function(id) {
+    if (!canEdit('ratios')) return;
+    if (!confirm('Remove ingredient? It will also be removed from any batch assignment.')) return;
+    const ratios = farm.ratios.filter(r => r.id !== id);
+    const batchIngredients = {};
+    for (const [batchId, arr] of Object.entries(farm.batchIngredients)) {
+      batchIngredients[batchId] = (arr || []).filter(a => a.ingredientId !== id);
+    }
+    if (await saveFarmPatch({ ratios, batchIngredients }, 'Ingredient removed')) renderRatios();
+  };
+
+  // ── Assign ingredients to batch ───────────────────────────────────
+  window.openAssignIngredients = function(batchId) {
+    if (!canEdit('batches')) return;
+    currentBatchIdAssign = batchId;
+    const batch = farm.batches.find(b => b.id === batchId);
+    document.getElementById('assign-batch-name').textContent = 'Assign ingredients — ' + (batch?.name || '');
+    if (!farm.batchIngredients[batchId]) farm.batchIngredients[batchId] = [];
+    renderAssignRows();
+    openModal('assign-modal');
+  };
+  function renderAssignRows() {
+    const container = document.getElementById('assign-ingredients-list');
+    const assignments = farm.batchIngredients[currentBatchIdAssign] || [];
+    if (!farm.ratios.length) {
+      container.innerHTML = '<div class="empty-hint">Add feed ingredients first, then come back here.</div>';
+      document.getElementById('mix-summary').textContent = '';
+      return;
+    }
+    container.innerHTML = `
+      <div id="assign-rows"></div>
+      <button class="add-btn-sm" onclick="addIngredientRow()"><i class="fas fa-plus"></i> Add ingredient</button>
+    `;
+    const rows = document.getElementById('assign-rows');
+    if (!assignments.length) {
+      rows.innerHTML = '<div class="empty-hint">No ingredients assigned yet.</div>';
+    } else {
+      rows.innerHTML = assignments.map((a, idx) => `
+        <div class="ingredient-row" data-idx="${idx}">
+          <select class="ingredient-select" onchange="updateMixSummary()">
+            ${farm.ratios.map(ing => `<option value="${escapeHtml(ing.id)}" ${a.ingredientId === ing.id ? 'selected' : ''}>${escapeHtml(ing.name)}</option>`).join('')}
+          </select>
+          <input type="number" class="parts-input" step="0.1" min="0" value="${a.parts}" placeholder="Parts" oninput="updateMixSummary()">
+          <button class="item-del" onclick="removeIngredientRow(${idx})"><i class="fas fa-times"></i></button>
+        </div>`).join('');
+    }
+    updateMixSummary();
+  }
+  window.addIngredientRow = function() {
+    const arr = farm.batchIngredients[currentBatchIdAssign] ||= [];
+    arr.push({ ingredientId: farm.ratios[0]?.id || '', parts: 0 });
+    renderAssignRows();
+  };
+  window.removeIngredientRow = function(idx) {
+    farm.batchIngredients[currentBatchIdAssign].splice(idx, 1);
+    renderAssignRows();
+  };
+  window.updateMixSummary = function() {
+    // Read current rows → compute totals + cost/kg of mix
+    const rows = document.querySelectorAll('#assign-rows .ingredient-row');
+    let totalParts = 0, totalCost = 0;
+    const breakdown = [];
+    rows.forEach(row => {
+      const id    = row.querySelector('.ingredient-select')?.value;
+      const parts = parseFloat(row.querySelector('.parts-input')?.value) || 0;
+      if (!id || parts <= 0) return;
+      const ing = farm.ratios.find(r => r.id === id);
+      if (!ing) return;
+      totalParts += parts;
+      totalCost  += parts * (ing.cost || 0);
+      breakdown.push({ name: ing.name, parts, cost: ing.cost || 0 });
+    });
+    const el = document.getElementById('mix-summary');
+    if (!totalParts) { el.textContent = 'Add ingredients to see the mix summary.'; return; }
+    const perKg = totalCost / totalParts;
+    const pieces = breakdown.map(b => `${escapeHtml(b.name)} ${((b.parts/totalParts)*100).toFixed(1)}%`).join(' · ');
+    el.innerHTML = `<div>${pieces}</div><div style="margin-top:4px">Cost per kg of mix: <strong>${(farm.currency || 'UGX')} ${perKg.toLocaleString(undefined, {maximumFractionDigits: 2})}</strong></div>`;
+  };
+  window.saveBatchIngredients = async function() {
+    const rows = document.querySelectorAll('#assign-rows .ingredient-row');
+    const out = [];
+    rows.forEach(row => {
+      const id    = row.querySelector('.ingredient-select').value;
+      const parts = parseFloat(row.querySelector('.parts-input').value) || 0;
+      if (id && parts > 0) out.push({ ingredientId: id, parts });
+    });
+    const batchIngredients = { ...farm.batchIngredients, [currentBatchIdAssign]: out };
+    if (await saveFarmPatch({ batchIngredients }, 'Mix saved')) {
+      closeModal('assign-modal'); renderBatches();
+    }
+  };
+  window.closeAssignModal = () => closeModal('assign-modal');
+
+  // ── Sign Out ──────────────────────────────────────────────────────
+  window.doSignOut = async function() {
+    if (!confirm('Sign out of FarmBase on this device?')) return;
+    try { await fbSignOut(); } catch(e) {}
+    window.location.href = 'index.html';
+  };
+
+  // ── Orchestrator ──────────────────────────────────────────────────
+  function renderAll() {
+    renderSwitcher(); renderProfile(); renderLogoPreview(); renderFarmsList();
+    renderSubUsers(); renderSections(); renderBirdTypes(); renderBatches(); renderRatios();
+  }
+
+  // ── Sidebar / mobile-menu wiring ──────────────────────────────────
+  document.querySelectorAll('[data-href]').forEach(el => {
+    el.addEventListener('click', () => { window.location.href = el.dataset.href; });
+  });
+  document.getElementById('sb-signout').addEventListener('click', () => {
+    window.doSignOut();
+  });
+  const _sb = document.getElementById('sidebar');
+  const _ov = document.getElementById('sidebar-overlay');
+  document.getElementById('menu-btn').addEventListener('click', () => {
+    _sb.classList.add('open'); _ov.classList.add('visible');
+  });
+  _ov.addEventListener('click', () => {
+    _sb.classList.remove('open'); _ov.classList.remove('visible');
+  });
+
+  // Search — filter rows in every settings list (farms, members, sections, batches, ingredients)
+  const _searchInput = document.getElementById('search-input');
+  if (_searchInput) {
+    const _listIds = ['farms-list','subusers-list','sections-list','birdtypes-list','batches-list','ratios-list'];
+    _searchInput.addEventListener('input', () => {
+      const q = _searchInput.value.trim().toLowerCase();
+      _listIds.forEach(id => {
+        const list = document.getElementById(id);
+        if (!list) return;
+        Array.from(list.children).forEach(row => {
+          const txt = (row.textContent || '').toLowerCase();
+          row.style.display = !q || txt.includes(q) ? '' : 'none';
+        });
+      });
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmBase — Dashboard</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2d7a1f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --page-bg: #eef3eb;
+      --sidebar-bg: #ffffff;
+      --card-bg: #ffffff;
+      --green: #2d7a1f;
+      --green-dark: #1a4a0f;
+      --green-light: #eef6eb;
+      --green-mid: #4caf50;
+      --gold: #c8a84b;
+      --gold-dark: #9a7a20;
+      --gold-pale: #fdf6e3;
+      --blue: #4f6ef7;
+      --blue-pale: #eef0ff;
+      --purple: #8b5cf6;
+      --purple-pale: #f3f0ff;
+      --orange: #f59e0b;
+      --orange-pale: #fff8ee;
+      --red: #ef4444;
+      --red-pale: #fff0f0;
+      --text-1: #111827;
+      --text-2: #6b7280;
+      --text-3: #9ca3af;
+      --border: #f0f0f0;
+      --shadow: 0 2px 12px rgba(0,0,0,0.06);
+      --shadow-md: 0 6px 24px rgba(0,0,0,0.09);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --sidebar-w: 230px;
+      --header-h: 64px;
+    }
+    html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--page-bg); color: var(--text-1); }
+    button { cursor: pointer; font-family: inherit; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── SHELL ─────────────────────────────── */
+    .shell { display: flex; min-height: 100vh; }
+
+    /* ── SIDEBAR ───────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w); background: var(--sidebar-bg); flex-shrink: 0;
+      display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0;
+      z-index: 200; border-right: 1px solid var(--border); transition: transform 0.25s ease;
+    }
+    .sb-logo { height: var(--header-h); display: flex; align-items: center; padding: 0 20px; gap: 10px; border-bottom: 1px solid var(--border); }
+    .sb-logo-mark { width: 34px; height: 34px; background: linear-gradient(135deg, var(--green), var(--green-dark)); border-radius: 9px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.9rem; background-size: cover; background-position: center; flex-shrink: 0; }
+    .sb-logo-text { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-logo-text span { color: var(--green); }
+    .sb-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+    .sb-section { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); padding: 4px 10px 8px; margin-top: 8px; }
+    .sb-item { display: flex; align-items: center; gap: 12px; padding: 0 12px; height: 42px; border-radius: 10px; color: var(--text-2); font-size: 0.875rem; font-weight: 500; border: none; background: none; width: 100%; text-align: left; transition: all 0.15s; margin-bottom: 2px; }
+    .sb-item:hover { background: var(--page-bg); color: var(--text-1); }
+    .sb-item.active { background: var(--green-light); color: var(--green); font-weight: 700; }
+    .sb-item .icon { width: 20px; text-align: center; font-size: 0.9rem; flex-shrink: 0; }
+    .sb-bottom { padding: 12px; border-top: 1px solid var(--border); }
+    .sb-user { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--page-bg); }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--green), var(--green-dark)); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .sb-user-info { flex: 1; min-width: 0; }
+    .sb-user-name { font-size: 0.82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-user-role { font-size: 0.7rem; color: var(--text-3); }
+
+    /* ── BODY ─────────────────────────────── */
+    .body { margin-left: var(--sidebar-w); flex: 1; display: flex; min-width: 0; flex-direction: column; }
+
+    /* ── TOPBAR ──────────────────────────── */
+    .topbar { height: var(--header-h); background: transparent; display: flex; align-items: center; padding: 0 24px; gap: 14px; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+    .menu-btn { display: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-bg); align-items: center; justify-content: center; color: var(--text-2); }
+    .search-bar { display: flex; align-items: center; gap: 8px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 0 14px; height: 38px; flex: 1; max-width: 340px; box-shadow: var(--shadow); }
+    .search-bar input { border: none; outline: none; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--text-1); background: transparent; flex: 1; }
+    .search-bar i { color: var(--text-3); font-size: 0.8rem; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-bg); display: flex; align-items: center; justify-content: center; color: var(--text-2); font-size: 0.88rem; box-shadow: var(--shadow); transition: all 0.15s; }
+    .icon-btn:hover { border-color: var(--green); color: var(--green); }
+    .avatar-lg { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--green), var(--green-dark)); display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; color: #fff; }
+
+    /* ── PAGE ──────────────────────────────── */
+    .page { padding: 0 24px 40px; flex: 1; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; margin: 8px 0 22px; flex-wrap: wrap; gap: 12px; }
+    .page-head h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--text-1); }
+    .page-head h2 span { color: var(--green); }
+    .page-head p { font-size: 0.8rem; color: var(--text-2); margin-top: 3px; }
+    .view-all { font-size: 0.8rem; font-weight: 600; color: var(--green); background: none; border: none; }
+
+    /* ── CARDS ────────────────────────────── */
+    .card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.04); }
+
+    /* ── QUICK ACTIONS ───────────────────── */
+    .quick-actions-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .qa-pill { display: flex; align-items: center; gap: 8px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; font-size: 0.8rem; font-weight: 600; color: var(--text-2); box-shadow: var(--shadow); transition: all 0.15s; }
+    .qa-pill:hover { border-color: var(--green); color: var(--green); transform: translateY(-2px); }
+    .qa-pill i { font-size: 0.85rem; }
+
+    /* ── STAT CARDS ──────────────────────── */
+    .stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+    .stat-card { padding: 22px 22px 18px; position: relative; overflow: hidden; }
+    .stat-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-2); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .stat-card-action { font-size: 0.72rem; background: none; border: none; color: var(--text-3); }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; line-height: 1; margin-bottom: 6px; color: var(--text-1); }
+    .stat-delta { font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; background: #eefbee; color: #16a34a; padding: 2px 9px; border-radius: 20px; }
+    .stat-delta.down { background: var(--red-pale); color: var(--red); }
+    .stat-sub { font-size: 0.73rem; color: var(--text-3); }
+    .stat-spark { position: absolute; bottom: 12px; right: 12px; opacity: 0.85; }
+
+    /* ── CHART ROW ──────────────────────── */
+    .chart-row { margin-bottom: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .section-title { font-size: 0.82rem; font-weight: 700; color: var(--text-1); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .tracker-card { padding: 22px; }
+    .tracker-row { margin-bottom: 14px; }
+    .tracker-row:last-child { margin-bottom: 0; }
+    .tracker-label { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; }
+    .tracker-pct { color: var(--text-3); font-weight: 400; }
+    .prog-bg { height: 7px; border-radius: 10px; background: var(--page-bg); overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 10px; transition: width 0.6s ease; }
+
+    /* ── BATCH CARDS ────────────────────── */
+    .items-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+    .item-card { padding: 18px; overflow: hidden; position: relative; }
+    .item-card-tag { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); margin-bottom: 10px; }
+    .item-card-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+
+    /* ── BADGES ─────────────────────────── */
+    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 0.68rem; font-weight: 700; }
+    .badge-green { background: var(--green-light); color: var(--green); }
+    .badge-gold { background: var(--gold-pale); color: var(--gold-dark); }
+    .badge-red { background: var(--red-pale); color: var(--red); }
+    .badge-blue { background: var(--blue-pale); color: var(--blue); }
+    .badge-purple { background: var(--purple-pale); color: var(--purple); }
+    .badge-orange { background: var(--orange-pale); color: var(--orange); }
+
+    /* ── TABLES ─────────────────────────── */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { padding: 10px 16px; text-align: left; font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); border-bottom: 1px solid var(--border); background: transparent; }
+    .data-table td { padding: 11px 16px; font-size: 0.82rem; border-bottom: 1px solid var(--border); }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover td { background: var(--page-bg); }
+    .table-scroll { max-height: 320px; overflow-y: auto; }
+
+    /* ── FORMS ──────────────────────────── */
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-2); }
+    .field input, .field select, .field textarea {
+      padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.875rem; color: var(--text-1);
+      background: var(--card-bg); outline: none; transition: border-color 0.15s;
+    }
+    .field input:focus, .field select:focus { border-color: var(--green); }
+    .btn-primary { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px; background: var(--green); color: #fff; border: none; border-radius: 10px; font-size: 0.85rem; font-weight: 700; transition: opacity 0.15s, transform 0.15s; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* ── BOTTOM NAV (mobile) ───────────── */
+    .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; height: 62px; background: var(--card-bg); border-top: 1px solid var(--border); z-index: 300; box-shadow: 0 -4px 20px rgba(0,0,0,0.06); }
+    .bnav-inner { display: flex; height: 100%; }
+    .bnav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: none; color: var(--text-3); font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .bnav-btn.active { color: var(--green); }
+    .bnav-btn i { font-size: 1.05rem; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 190; }
+
+    /* ── TOAST ──────────────────────────── */
+    .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(80px); transition: transform 0.3s; background: var(--text-1); color: #fff; padding: 9px 20px; border-radius: 30px; font-size: 0.8rem; font-weight: 600; z-index: 999; white-space: nowrap; box-shadow: var(--shadow-md); }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    @media (min-width: 769px) { .toast { bottom: 24px; } }
+
+    /* ── SPINNER ────────────────────────── */
+    .spinner { width: 40px; height: 40px; border: 3px solid var(--green-light); border-top-color: var(--green); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── CALCULATOR ─────────────────────── */
+    .calc-input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .calc-input-row label { font-size: 0.78rem; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+    .calc-input-row select, .calc-input-row input { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; flex: 1; outline: none; background: var(--card-bg); }
+    .calc-input-row select:focus, .calc-input-row input:focus { border-color: var(--green); }
+    .calc-results { margin-top: 14px; background: var(--green-light); border-radius: 14px; padding: 14px; display: none; }
+    .calc-results.visible { display: block; }
+    .calc-result-total { margin-top: 10px; background: linear-gradient(135deg, var(--green), var(--green-dark)); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .calc-result-total .lbl { color: rgba(255,255,255,0.7); font-size: 0.78rem; }
+    .calc-result-total .amount { color: var(--gold); font-weight: 700; font-size: 1.15rem; font-family: 'Playfair Display', serif; }
+    .calc-meta-row { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; font-size: 0.75rem; color: var(--text-2); }
+    .calc-meta-row span { background: var(--card-bg); padding: 6px 10px; border-radius: 8px; }
+
+    /* ── INVENTORY PILLS ────────────────── */
+    .inv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 20px; }
+    .inv-pill { background: var(--green-light); border-radius: 14px; padding: 14px; }
+    .inv-pill .val { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--green-dark); }
+    .inv-pill .lbl { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--green); }
+
+    /* ── RESPONSIVE ─────────────────────── */
+    @media (max-width: 1100px) {
+      .items-row { grid-template-columns: repeat(2, 1fr); }
+      .tables-grid { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: none; }
+      .sidebar-overlay.visible { display: block; }
+      .body { margin-left: 0 !important; }
+      .menu-btn { display: flex; }
+      .bottom-nav { display: block; }
+      .page { padding: 0 14px 80px; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .chart-row { grid-template-columns: 1fr; }
+      .items-row { grid-template-columns: 1fr; }
+      .topbar { padding: 0 14px; }
+      .search-bar { max-width: none; }
+    }
+    @media (max-width: 480px) {
+      .stats-row { grid-template-columns: 1fr; }
+      .calc-input-row { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<div class="sidebar-overlay" id="sb-overlay"></div>
+
+<div class="shell">
+  <!-- ── SIDEBAR ───────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark" id="farm-logo-slot">🥚</div>
+      <div class="sb-logo-text">Farm<span>Base</span></div>
+    </div>
+    <div class="sb-nav">
+      <button class="sb-item active" data-href="dashboard.html"><span class="icon"><i class="fas fa-home"></i></span>Dashboard</button>
+      <button class="sb-item" data-href="collection.html"><span class="icon"><i class="fas fa-egg"></i></span>Egg Collection</button>
+      <button class="sb-item" data-href="sales.html"><span class="icon"><i class="fas fa-shopping-cart"></i></span>Sales</button>
+      <button class="sb-item" data-href="tasks.html"><span class="icon"><i class="fas fa-tasks"></i></span>Tasks</button>
+      <button class="sb-item" data-href="opps.html"><span class="icon"><i class="fas fa-truck"></i></span>Operations</button>
+      <div class="sb-section">System</div>
+      <button class="sb-item" data-href="settings.html"><span class="icon"><i class="fas fa-cog"></i></span>Settings</button>
+      <button class="sb-item" id="sb-signout"><span class="icon"><i class="fas fa-sign-out-alt"></i></span>Sign out</button>
+    </div>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="avatar" id="user-initials">U</div>
+        <div class="sb-user-info">
+          <div class="sb-user-name" id="user-name">Loading...</div>
+          <div class="sb-user-role" id="user-role">—</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── BODY ────────────────────────────── -->
+  <div class="body">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <button class="menu-btn" id="menu-btn"><i class="fas fa-bars"></i></button>
+      <div class="search-bar"><i class="fas fa-search"></i><input id="search-input" placeholder="Search batches, sales, tasks..."></div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="refresh-btn" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+        <button class="icon-btn" title="Notifications" style="position:relative;"><i class="fas fa-bell"></i></button>
+        <div class="avatar-lg" id="topbar-avatar">U</div>
+      </div>
+    </div>
+
+    <!-- PAGE -->
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h2>Good day, <span id="user-greeting">Farmer</span> 👋</h2>
+          <p id="page-date">Here's what's happening on your farm</p>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="quick-actions-row">
+        <a href="collection.html" class="qa-pill"><i class="fas fa-egg" style="color:var(--green);"></i> Log Collection</a>
+        <a href="sales.html" class="qa-pill"><i class="fas fa-shopping-cart" style="color:var(--gold-dark);"></i> Record Sale</a>
+        <a href="tasks.html" class="qa-pill"><i class="fas fa-tasks" style="color:var(--blue);"></i> Add Task</a>
+        <a href="opps.html" class="qa-pill"><i class="fas fa-truck" style="color:var(--purple);"></i> Operations</a>
+        <a href="settings.html" class="qa-pill"><i class="fas fa-cog" style="color:var(--text-2);"></i> Settings</a>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="stats-row">
+        <div class="card stat-card">
+          <div class="stat-label">Today's Eggs<a href="collection.html" class="stat-card-action">Details →</a></div>
+          <div style="display:flex; align-items:flex-end; justify-content:space-between;">
+            <div>
+              <div class="stat-value" id="today-eggs">—</div>
+              <div style="margin-top:6px;"><span class="stat-sub" id="today-eggs-sub">trays collected today</span></div>
+            </div>
+            <div class="stat-spark" id="eggs-spark"></div>
+          </div>
+        </div>
+
+        <div class="card stat-card">
+          <div class="stat-label">Today's Revenue<a href="sales.html" class="stat-card-action">Details →</a></div>
+          <div style="display:flex; align-items:flex-end; justify-content:space-between;">
+            <div>
+              <div class="stat-value" id="today-sales">—</div>
+              <div style="margin-top:6px;"><span class="stat-sub" id="today-sales-sub">no transactions yet</span></div>
+            </div>
+            <div class="stat-spark" id="sales-spark"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status (loader) -->
+      <div id="status-message" style="text-align:center; padding:40px;">
+        <div class="spinner"></div>
+        <p style="margin-top:14px; color:var(--text-2); font-size:0.85rem;">Loading farm data…</p>
+      </div>
+
+      <div id="data-container" style="display:none;">
+
+        <!-- Charts row -->
+        <div class="chart-row">
+          <div class="card" style="padding:22px;">
+            <div class="section-title">
+              Weekly Egg Production
+              <span class="badge badge-green">This week</span>
+            </div>
+            <div id="weekly-bars" style="min-height:140px;"></div>
+            <div style="display:flex; gap:16px; margin-top:8px;">
+              <span style="font-size:0.72rem; color:var(--text-3);"><span style="display:inline-block;width:8px;height:8px;background:var(--green);border-radius:2px;margin-right:4px;"></span>Today</span>
+              <span style="font-size:0.72rem; color:var(--text-3);"><span style="display:inline-block;width:8px;height:8px;background:var(--green-light);border-radius:2px;margin-right:4px;"></span>Previous</span>
+            </div>
+          </div>
+
+          <div class="card tracker-card">
+            <div class="section-title">Feed Mix Breakdown<a href="settings.html" class="view-all">Edit →</a></div>
+            <div id="feed-mix-tracker"><p style="color:var(--text-3); font-size:0.8rem;">No ingredients configured.</p></div>
+          </div>
+        </div>
+
+        <!-- Active Batches -->
+        <div class="section-title" style="margin-bottom:14px;">
+          Active Batches
+          <a href="settings.html" class="view-all">Manage →</a>
+        </div>
+        <div class="items-row" id="batch-cards"></div>
+
+        <!-- Recent tables -->
+        <div class="tables-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px;">
+          <div class="card">
+            <div style="padding:18px 20px 0;">
+              <div class="section-title">Recent Collections<a href="collection.html" class="view-all">View all →</a></div>
+            </div>
+            <div class="table-scroll"><table class="data-table" id="production-table"><thead></thead><tbody></tbody></table></div>
+          </div>
+          <div class="card">
+            <div style="padding:18px 20px 0;">
+              <div class="section-title">Recent Sales<a href="sales.html" class="view-all">View all →</a></div>
+            </div>
+            <div class="table-scroll"><table class="data-table" id="sales-table"><thead></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- Tasks + Inventory row -->
+        <div class="tables-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px;">
+          <div class="card">
+            <div style="padding:18px 20px 0;">
+              <div class="section-title">Open Tasks<a href="tasks.html" class="view-all">View all →</a></div>
+            </div>
+            <div class="table-scroll"><table class="data-table" id="tasks-table"><thead></thead><tbody></tbody></table></div>
+          </div>
+          <div class="card">
+            <div style="padding:18px 20px 0;">
+              <div class="section-title">Inventory & Value</div>
+            </div>
+            <div id="inventory-totals"><p style="padding:16px 20px; color:var(--text-3); font-size:0.82rem;">Loading...</p></div>
+          </div>
+        </div>
+
+        <!-- Feed cost + ratio row -->
+        <div class="tables-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px;">
+          <div class="card">
+            <div style="padding:18px 20px 0;">
+              <div class="section-title">Feed Mixing Ratio</div>
+            </div>
+            <div class="table-scroll" style="max-height:240px;"><table class="data-table" id="ratio-table"><thead></thead><tbody></tbody></table></div>
+          </div>
+          <div class="card" style="padding:18px 20px 20px;">
+            <div class="section-title">Feed Cost Calculator</div>
+            <p style="font-size:0.78rem; color:var(--text-2); margin-bottom:14px;">Pick a batch and number of days to estimate feed cost.</p>
+            <div class="calc-input-row">
+              <label><i class="fas fa-seedling" style="color:var(--green);"></i> Batch</label>
+              <select id="calc-batch-select"><option value="">—</option></select>
+            </div>
+            <div class="calc-input-row">
+              <label><i class="fas fa-calendar-day" style="color:var(--green);"></i> Days</label>
+              <input type="number" id="calc-days" placeholder="e.g. 7" min="1">
+            </div>
+            <div id="calc-daily-feed-hint" style="display:none; padding:8px 12px; background:var(--gold-pale); border-radius:8px; font-size:0.75rem; margin-bottom:10px;">
+              <i class="fas fa-info-circle" style="color:var(--gold-dark);"></i> Daily: <strong id="calc-hint-daily">—</strong> kg · Total: <strong id="calc-hint-total">—</strong> kg
+            </div>
+            <button class="btn-primary" id="calc-run-btn" style="width:100%; justify-content:center;"><i class="fas fa-calculator"></i> Calculate Feed Cost</button>
+            <div class="calc-results" id="calc-results">
+              <table class="data-table" id="calc-result-table" style="background:white; border-radius:10px;"><thead><tr><th>Ingredient</th><th>%</th><th>kg</th><th>Cost/kg</th><th>Total</th></tr></thead><tbody></tbody></table>
+              <div class="calc-result-total"><div class="lbl">Total Feed Cost</div><div class="amount" id="calc-total-cost">—</div></div>
+              <div class="calc-meta-row">
+                <span><i class="fas fa-tags"></i> Blended: <strong id="calc-cost-per-kg">—</strong></span>
+                <span><i class="fas fa-calendar-alt"></i> Per day: <strong id="calc-cost-per-day">—</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Batch feed & age table -->
+        <div class="card" style="margin-bottom:18px;">
+          <div style="padding:18px 20px 0;">
+            <div class="section-title">Batch Feed & Age</div>
+          </div>
+          <div class="table-scroll"><table class="data-table" id="feed-age-table"><thead></thead><tbody></tbody></table></div>
+        </div>
+
+      </div>
+
+      <footer style="text-align:center; padding:20px; font-size:0.72rem; color:var(--text-3);">
+        &copy; 2025 FarmBase &bull; <span id="footer-farm-name"></span>
+      </footer>
+    </div>
+
+    <!-- BOTTOM NAV (mobile) -->
+    <nav class="bottom-nav">
+      <div class="bnav-inner">
+        <button class="bnav-btn" id="menu-btn-bottom"><i class="fas fa-bars"></i><span>Menu</span></button>
+        <a href="dashboard.html" class="bnav-btn active"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="collection.html" class="bnav-btn"><i class="fas fa-egg"></i><span>Collect</span></a>
+        <a href="sales.html" class="bnav-btn"><i class="fas fa-shopping-cart"></i><span>Sales</span></a>
+        <a href="tasks.html" class="bnav-btn"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<script type="module">
+import {
+  requireAuth, fbGetAll, fbSignOut,
+  formatDate, cacheSet
+} from './firebase.js';
+
+let _ctx;
+
+requireAuth(async function(ctx) {
+  _ctx = ctx;
+  var profile = ctx.profile, farm = ctx.farm;
+
+  // Sidebar / topbar
+  var nameEl = document.getElementById('user-name');
+  if (nameEl) nameEl.textContent = profile.name || 'User';
+  var roleEl = document.getElementById('user-role');
+  if (roleEl) roleEl.textContent = (ctx.roleOnFarm || 'owner').charAt(0).toUpperCase() + (ctx.roleOnFarm || 'owner').slice(1);
+  var initials = (profile.name || 'U').split(' ').map(function(s){return s.charAt(0);}).slice(0,2).join('').toUpperCase();
+  var initEl = document.getElementById('user-initials'); if (initEl) initEl.textContent = initials;
+  var topAv = document.getElementById('topbar-avatar'); if (topAv) topAv.textContent = initials;
+
+  // Brand / logo
+  var slot = document.getElementById('farm-logo-slot');
+  if (slot && farm.logoUrl) {
+    slot.innerHTML = '';
+    slot.style.backgroundImage = "url('" + farm.logoUrl + "')";
+    slot.style.backgroundSize = 'cover'; slot.style.backgroundPosition = 'center';
+  }
+
+  // Greeting
+  var greetEl = document.getElementById('user-greeting');
+  if (greetEl) greetEl.textContent = (profile.name || 'Farmer').split(' ')[0];
+  var dateEl = document.getElementById('page-date');
+  if (dateEl) dateEl.textContent = new Date().toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long', year:'numeric' }) + " · Here's what's happening on your farm";
+  var fEl = document.getElementById('footer-farm-name');
+  if (fEl) fEl.textContent = farm.name || '';
+
+  await fetchData(ctx);
+});
+
+async function fetchData(ctx) {
+  var farmEmail = ctx.farmEmail, farm = ctx.farm;
+  var status = document.getElementById('status-message');
+  var container = document.getElementById('data-container');
+  if (!status || !container) return;
+  status.style.display = 'block'; container.style.display = 'none';
+
+  try {
+    var results = await Promise.all([
+      fbGetAll(farmEmail, 'eggs'),
+      fbGetAll(farmEmail, 'sales'),
+      fbGetAll(farmEmail, 'tasks')
+    ]);
+    var eggs = results[0], sales = results[1], tasks = results[2];
+
+    updateStats(eggs, sales, farm);
+    renderWeeklyBars(eggs);
+    renderFeedMix(farm);
+    renderBatchCards(farm, eggs);
+    renderRecentCollections(eggs);
+    renderRecentSales(sales, farm);
+    renderTasks(tasks);
+    renderInventory(eggs, sales);
+    renderRatioTable(farm);
+    renderFeedAge(farm);
+    populateBatchSelector(farm);
+
+    status.style.display = 'none'; container.style.display = '';
+  } catch (err) {
+    status.innerHTML = '<div class="card" style="padding:20px; max-width:520px; margin:0 auto;">' +
+      '<p style="font-weight:700; color:var(--red); margin-bottom:8px;"><i class="fas fa-exclamation-circle"></i> Could Not Load Data</p>' +
+      '<p style="font-size:0.82rem; margin-bottom:14px;">' + err.message + '</p>' +
+      '<button class="btn-primary" onclick="location.reload()">Retry</button></div>';
+  }
+}
+
+// ─── stats ────────────────────────────────────────────────────────
+function fmt(n) { return Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 }); }
+function dateOnly(d) { return (d || '').slice(0, 10); }
+
+function updateStats(eggs, sales, farm) {
+  var today = new Date().toISOString().split('T')[0];
+  var eggTrays = eggs.filter(function(r){ return dateOnly(r.date) === today; })
+                     .reduce(function(s,r){ return s + (parseFloat(r.trays)||0); }, 0);
+  var revenue = sales.filter(function(r){ return dateOnly(r.date) === today; })
+                     .reduce(function(s,r){ return s + ((parseFloat(r.rate)||0)*(parseFloat(r.eggsSold||r.traysSold)||0)); }, 0);
+  var txns = sales.filter(function(r){ return dateOnly(r.date) === today; }).length;
+
+  setText('today-eggs', eggTrays > 0 ? fmt(eggTrays) : '0');
+  setText('today-eggs-sub', eggTrays > 0 ? (eggTrays + ' trays today') : 'No collection logged yet');
+  setText('today-sales', (farm.currency||'UGX') + ' ' + fmt(revenue));
+  setText('today-sales-sub', txns > 0 ? (txns + ' transaction' + (txns>1?'s':'')) : 'No transactions yet');
+
+  // Sparklines for last 7 days
+  var sparkEggs = last7Days(eggs, function(r){ return parseFloat(r.trays)||0; });
+  var sparkSales = last7Days(sales, function(r){ return (parseFloat(r.rate)||0)*(parseFloat(r.eggsSold||r.traysSold)||0); });
+  document.getElementById('eggs-spark').innerHTML  = sparkline(sparkEggs, '#16a34a', 90, 50);
+  document.getElementById('sales-spark').innerHTML = sparkline(sparkSales, '#c8a84b', 90, 50);
+}
+
+function last7Days(rows, valueFn) {
+  var arr = []; var today = new Date(); today.setHours(0,0,0,0);
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(today); d.setDate(today.getDate() - i);
+    var iso = d.toISOString().slice(0,10);
+    var v = rows.filter(function(r){ return dateOnly(r.date) === iso; }).reduce(function(s,r){ return s + valueFn(r); }, 0);
+    arr.push(v);
+  }
+  return arr;
+}
+
+function sparkline(data, color, w, h) {
+  if (!data.length) return '';
+  var max = Math.max.apply(null, data); if (max <= 0) max = 1;
+  var pts = data.map(function(v, i){
+    var x = (i/(data.length-1))*w;
+    var y = h - (v/max)*(h-8) - 2;
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  });
+  var poly = pts.join(' ');
+  var area = 'M' + pts[0] + ' L' + pts.join(' L') + ' L' + w + ',' + h + ' L0,' + h + ' Z';
+  var gid = 'sg' + color.replace(/[^a-z0-9]/gi,'') + w;
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">' +
+    '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+color+'" stop-opacity="0.25"/><stop offset="100%" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs>' +
+    '<path d="'+area+'" fill="url(#'+gid+')"/>' +
+    '<polyline points="'+poly+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+
+// ─── weekly bar chart ────────────────────────────────────────────
+function renderWeeklyBars(eggs) {
+  var data = last7Days(eggs, function(r){ return parseFloat(r.trays)||0; });
+  var labels = []; var today = new Date(); today.setHours(0,0,0,0);
+  var dows = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(today); d.setDate(today.getDate() - i);
+    labels.push(dows[d.getDay()]);
+  }
+  var max = Math.max.apply(null, data); if (max <= 0) max = 1;
+  var barW = 32, gap = 14; var totalW = data.length*(barW+gap)-gap; var h = 140;
+  var svg = '<svg viewBox="0 0 '+totalW+' '+h+'" style="width:100%; height:'+h+'px;">';
+  data.forEach(function(v, i) {
+    var bh = Math.max(3, (v/max)*(h-32));
+    var x = i*(barW+gap), y = h-30-bh;
+    var isLast = i === data.length - 1;
+    var fill = isLast ? '#2d7a1f' : (v === 0 ? '#f0f0f0' : '#eef6eb');
+    svg += '<rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+bh+'" rx="6" fill="'+fill+'"/>';
+    svg += '<text x="'+(x+barW/2)+'" y="'+(h-10)+'" text-anchor="middle" font-size="10" fill="#9ca3af" font-family="DM Sans">'+labels[i]+'</text>';
+    if (v > 0) svg += '<text x="'+(x+barW/2)+'" y="'+(y-4)+'" text-anchor="middle" font-size="9" fill="#6b7280" font-family="DM Sans">'+(v>999?(v/1000).toFixed(1)+'k':v)+'</text>';
+  });
+  svg += '</svg>';
+  document.getElementById('weekly-bars').innerHTML = svg;
+}
+
+// ─── feed mix tracker ──────────────────────────────────────────
+function renderFeedMix(farm) {
+  var ratios = farm.ratios || []; var el = document.getElementById('feed-mix-tracker');
+  if (!ratios.length) { el.innerHTML = '<p style="color:var(--text-3); font-size:0.8rem;">No ingredients configured. <a href="settings.html" style="color:var(--green); font-weight:700;">Add in Settings →</a></p>'; return; }
+  var total = ratios.reduce(function(s,r){ return s + (parseFloat(r.parts)||0); }, 0);
+  var colors = ['var(--green)','var(--gold)','var(--blue)','var(--purple)','var(--orange)','var(--red)'];
+  el.innerHTML = ratios.map(function(r, i) {
+    var pct = total > 0 ? ((r.parts/total)*100) : 0;
+    return '<div class="tracker-row"><div class="tracker-label"><span>'+escapeHtml(r.name)+'</span><span class="tracker-pct">'+pct.toFixed(0)+'%</span></div><div class="prog-bg"><div class="prog-fill" style="width:'+pct+'%; background:'+colors[i % colors.length]+';"></div></div></div>';
+  }).join('');
+}
+
+// ─── batch cards ───────────────────────────────────────────────
+function renderBatchCards(farm, eggs) {
+  var batches = farm.batches || []; var el = document.getElementById('batch-cards');
+  if (!batches.length) { el.innerHTML = '<div class="card" style="padding:24px; text-align:center; grid-column:1/-1;"><p style="color:var(--text-3); font-size:0.85rem;">No batches yet. <a href="settings.html" style="color:var(--green); font-weight:700;">Configure in Settings →</a></p></div>'; return; }
+  var palette = [
+    { accent:'#2d7a1f', tag:'badge-green' },
+    { accent:'#4f6ef7', tag:'badge-blue' },
+    { accent:'#8b5cf6', tag:'badge-purple' },
+    { accent:'#f59e0b', tag:'badge-orange' },
+    { accent:'#c8a84b', tag:'badge-gold' },
+  ];
+  el.innerHTML = batches.map(function(b, i) {
+    var c = palette[i % palette.length];
+    var batchEggs = last7Days(eggs.filter(function(r){ return r.batch === b.name; }), function(r){ return parseFloat(r.trays)||0; });
+    return '<div class="card item-card" style="border-top:3px solid '+c.accent+';">' +
+      '<div class="item-card-tag" style="display:flex; justify-content:space-between;"><span>'+escapeHtml(b.breed||'—')+'</span><span class="badge '+c.tag+'">Active</span></div>' +
+      '<div class="item-card-title">'+escapeHtml(b.name)+'</div>' +
+      '<div style="display:flex; gap:14px; margin:10px 0; flex-wrap:wrap;">' +
+        '<div><div style="font-size:1.25rem; font-weight:700; font-family:Playfair Display, serif;">'+fmt(b.qty||0)+'</div><div style="font-size:0.7rem; color:var(--text-3);">birds</div></div>' +
+        '<div><div style="font-size:1.25rem; font-weight:700; font-family:Playfair Display, serif;">'+(b.daily||0)+'</div><div style="font-size:0.7rem; color:var(--text-3);">kg/day feed</div></div>' +
+        (b.date ? '<div><div style="font-size:0.85rem; font-weight:600;">'+escapeHtml(b.date)+'</div><div style="font-size:0.7rem; color:var(--text-3);">started</div></div>' : '') +
+      '</div>' +
+      '<div style="margin-top:6px;">' + sparkline(batchEggs, c.accent, 200, 36) + '<div style="font-size:0.68rem; color:var(--text-3); margin-top:2px;">7-day egg trend</div></div>' +
+    '</div>';
+  }).join('');
+}
+
+// ─── recent tables ──────────────────────────────────────────────
+function renderRecentCollections(eggs) {
+  var rows = eggs.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); }).slice(0,8);
+  renderTable('production-table', ['Date','Batch','Trays','Eggs'],
+    rows.map(function(r){ return [
+      '<span style="color:var(--text-3);">'+escapeHtml(dateOnly(r.date)||'—')+'</span>',
+      '<span class="badge badge-green">'+escapeHtml(r.batch||'—')+'</span>',
+      '<strong>'+fmt(r.trays||0)+'</strong>',
+      fmt(r.eggs||0)
+    ]; })
+  );
+}
+function renderRecentSales(sales, farm) {
+  var rows = sales.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); }).slice(0,8);
+  renderTable('sales-table', ['Customer','Trays','Total'],
+    rows.map(function(r){
+      var total = (parseFloat(r.rate)||0) * (parseFloat(r.eggsSold||r.traysSold)||0);
+      return [
+        '<strong>'+escapeHtml((r.fullName||r.customerName||'—').split(' ')[0])+'</strong>',
+        fmt(r.eggsSold||r.traysSold||0),
+        '<span style="color:var(--green); font-weight:700;">'+(farm.currency||'UGX')+' '+fmt(total)+'</span>'
+      ];
+    })
+  );
+}
+function renderTasks(tasks) {
+  // tasks.html historically wrote done as the string 'true'/'false'; new writes
+  // use a boolean. Treat both as truthy so the open-filter behaves the same
+  // regardless of when a task was created.
+  var open = tasks.filter(function(t){
+    return t.done !== true && t.done !== 'true';
+  }).slice(0,8);
+  renderTable('tasks-table', ['Task','Assigned','Due'],
+    open.map(function(t){ return [
+      escapeHtml(t.task||'—'),
+      '<span style="color:var(--text-2);">'+escapeHtml(t.assignedTo||'—')+'</span>',
+      // Tasks have `date`, not `due` — there's no `due` column in the schema.
+      '<span class="badge badge-orange">'+escapeHtml(dateOnly(t.date)||'—')+'</span>'
+    ]; })
+  );
+}
+function renderTable(id, cols, rows) {
+  var t = document.getElementById(id); if (!t) return;
+  t.querySelector('thead').innerHTML = '<tr>'+cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
+  var tb = t.querySelector('tbody');
+  if (!rows.length) { tb.innerHTML = '<tr><td colspan="'+cols.length+'" style="padding:20px; text-align:center; color:var(--text-3);">No data yet.</td></tr>'; return; }
+  tb.innerHTML = rows.map(function(r){ return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>'; }).join('');
+}
+
+// ─── inventory ──────────────────────────────────────────────────
+function renderInventory(eggs, sales) {
+  var totalTrays = eggs.reduce(function(s,r){ return s + (parseFloat(r.trays)||0); }, 0);
+  var soldTrays = sales.reduce(function(s,r){ return s + (parseFloat(r.eggsSold||r.traysSold)||0); }, 0);
+  var available = Math.max(0, totalTrays - soldTrays);
+  document.getElementById('inventory-totals').innerHTML =
+    '<div class="inv-grid">' +
+      '<div class="inv-pill"><div class="val">'+fmt(available)+'</div><div class="lbl">Available Trays</div></div>' +
+      '<div class="inv-pill"><div class="val">'+fmt(soldTrays)+'</div><div class="lbl">Trays Sold</div></div>' +
+    '</div>';
+}
+
+// ─── feed ratio table ──────────────────────────────────────────
+function renderRatioTable(farm) {
+  var ratios = farm.ratios || []; var total = ratios.reduce(function(s,r){ return s+(parseFloat(r.parts)||0); }, 0);
+  var t = document.getElementById('ratio-table'); if (!t) return;
+  t.querySelector('thead').innerHTML = '<tr><th>Ingredient</th><th>Parts</th><th>%</th><th>Cost/kg</th></tr>';
+  var tb = t.querySelector('tbody');
+  if (!ratios.length) { tb.innerHTML = '<tr><td colspan="4" style="padding:14px; text-align:center; color:var(--text-3);">No ingredients configured.</td></tr>'; return; }
+  tb.innerHTML = ratios.map(function(r){
+    var pct = total > 0 ? ((r.parts/total)*100).toFixed(1) : '0.0';
+    return '<tr><td><strong>'+escapeHtml(r.name)+'</strong></td><td>'+r.parts+'</td><td>'+pct+'%</td><td>'+(r.cost>0?(farm.currency||'UGX')+' '+fmt(r.cost):'—')+'</td></tr>';
+  }).join('') + '<tr style="font-weight:700; background:var(--page-bg);"><td>Total</td><td>'+total+'</td><td>100%</td><td>—</td></tr>';
+}
+
+// ─── feed age table ─────────────────────────────────────────────
+function renderFeedAge(farm) {
+  var batches = farm.batches || [];
+  var t = document.getElementById('feed-age-table'); if (!t) return;
+  t.querySelector('thead').innerHTML = '<tr><th>Batch</th><th>Breed</th><th>Date In</th><th>Birds</th><th>Daily Feed</th></tr>';
+  var tb = t.querySelector('tbody');
+  if (!batches.length) { tb.innerHTML = '<tr><td colspan="5" style="padding:20px; text-align:center; color:var(--text-3);">No batches configured.</td></tr>'; return; }
+  tb.innerHTML = batches.map(function(b){
+    return '<tr><td><strong>'+escapeHtml(b.name||'—')+'</strong></td><td>'+escapeHtml(b.breed||'—')+'</td><td><span style="color:var(--text-3);">'+escapeHtml(b.date||'—')+'</span></td><td>'+fmt(b.qty||0)+'</td><td><span class="badge badge-green">'+(b.daily||0)+' kg</span></td></tr>';
+  }).join('');
+}
+
+// ─── feed calculator ───────────────────────────────────────────
+function populateBatchSelector(farm) {
+  var sel = document.getElementById('calc-batch-select'); if (!sel) return;
+  var batches = farm.batches || [];
+  if (!batches.length) { sel.innerHTML = '<option>— no batches —</option>'; return; }
+  sel.innerHTML = '<option value="all">All Batches (combined)</option>' +
+    batches.map(function(b, i){ return '<option value="'+i+'">'+escapeHtml(b.name)+' — '+(b.daily||0)+' kg/day</option>'; }).join('');
+  updateCalcHint();
+}
+function getSelectedDaily() {
+  var farm = _ctx && _ctx.farm; if (!farm) return 0;
+  var sel = document.getElementById('calc-batch-select'); var val = sel ? sel.value : 'all';
+  var batches = farm.batches || [];
+  if (val === 'all') return batches.reduce(function(s,b){ return s+(parseFloat(b.daily)||0); }, 0);
+  var row = batches[parseInt(val)]; return row ? (parseFloat(row.daily)||0) : 0;
+}
+function updateCalcHint() {
+  var dEl = document.getElementById('calc-days'); var days = dEl ? (parseFloat(dEl.value)||0) : 0;
+  var daily = getSelectedDaily();
+  var hint = document.getElementById('calc-daily-feed-hint'); if (!hint) return;
+  if (daily > 0) {
+    setText('calc-hint-daily', daily.toFixed(1));
+    setText('calc-hint-total', days > 0 ? (daily*days).toFixed(1) : '—');
+    hint.style.display = 'block';
+  } else hint.style.display = 'none';
+}
+function runCalc() {
+  var farm = _ctx && _ctx.farm; if (!farm) return;
+  var dEl = document.getElementById('calc-days'); var days = dEl ? parseFloat(dEl.value) : 0;
+  if (!days || days <= 0) { showToast('Enter a valid number of days'); return; }
+  var ratios = farm.ratios || []; if (!ratios.length) { showToast('No ingredients in Settings'); return; }
+  var daily = getSelectedDaily(); if (daily <= 0) { showToast('No daily feed for this batch'); return; }
+  var batchKg = daily * days; var totalParts = ratios.reduce(function(s,r){ return s+(parseFloat(r.parts)||0); }, 0);
+  var grand = 0;
+  var rows = ratios.map(function(r){
+    var part = parseFloat(r.parts)||0, pct = totalParts>0?(part/totalParts*100):0;
+    var qty = (part/totalParts)*batchKg, cpk = parseFloat(r.cost)||0, tot = qty*cpk;
+    grand += tot;
+    return { name:r.name, pct:pct, qty:qty, cpk:cpk, tot:tot };
+  });
+  var tb = document.querySelector('#calc-result-table tbody');
+  if (tb) tb.innerHTML = rows.map(function(r){
+    return '<tr><td>'+escapeHtml(r.name)+'</td><td>'+r.pct.toFixed(1)+'%</td><td>'+r.qty.toFixed(1)+'</td><td>'+(r.cpk>0?fmt(r.cpk):'—')+'</td><td style="color:var(--green); font-weight:700;">'+(r.tot>0?(farm.currency||'UGX')+' '+fmt(r.tot):'—')+'</td></tr>';
+  }).join('');
+  setText('calc-total-cost', (farm.currency||'UGX')+' '+fmt(grand));
+  setText('calc-cost-per-kg', (farm.currency||'UGX')+' '+fmt(grand/batchKg)+'/kg');
+  setText('calc-cost-per-day', (farm.currency||'UGX')+' '+fmt(grand/days)+'/day');
+  document.getElementById('calc-results').classList.add('visible');
+}
+
+// ─── helpers ────────────────────────────────────────────────────
+function setText(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
+function escapeHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function showToast(msg) {
+  var t = document.getElementById('toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+
+// ─── wiring ─────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  // Sidebar nav clicks
+  document.querySelectorAll('.sb-item[data-href]').forEach(function(b){
+    b.addEventListener('click', function(){ window.location.href = b.dataset.href; });
+  });
+  // Sidebar sign-out
+  var soBtn = document.getElementById('sb-signout');
+  if (soBtn) soBtn.addEventListener('click', function(){
+    if (!confirm('Sign out of FarmBase?')) return;
+    fbSignOut().then(function(){ window.location.href = 'index.html'; });
+  });
+  // Mobile menu
+  var menuBtn = document.getElementById('menu-btn'); var menuBtn2 = document.getElementById('menu-btn-bottom');
+  var sidebar = document.getElementById('sidebar'); var ovr = document.getElementById('sb-overlay');
+  function openSb() { sidebar.classList.add('open'); ovr.classList.add('visible'); }
+  function closeSb() { sidebar.classList.remove('open'); ovr.classList.remove('visible'); }
+  if (menuBtn) menuBtn.addEventListener('click', openSb);
+  if (menuBtn2) menuBtn2.addEventListener('click', openSb);
+  if (ovr) ovr.addEventListener('click', closeSb);
+
+  // Refresh
+  var rb = document.getElementById('refresh-btn');
+  if (rb) rb.addEventListener('click', function(){ if (_ctx) { fetchData(_ctx); showToast('Refreshing…'); }});
+
+  // Search — filter every dashboard table row + batch card by visible text
+  var searchInput = document.getElementById('search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', function(){
+      var q = searchInput.value.trim().toLowerCase();
+      // Filter all <tbody> rows in dashboard tables
+      document.querySelectorAll('table tbody tr').forEach(function(tr){
+        var txt = (tr.textContent || '').toLowerCase();
+        tr.style.display = !q || txt.includes(q) ? '' : 'none';
+      });
+      // Filter batch cards
+      document.querySelectorAll('#batch-cards .batch-card, #batch-cards > *').forEach(function(card){
+        var txt = (card.textContent || '').toLowerCase();
+        card.style.display = !q || txt.includes(q) ? '' : 'none';
+      });
+    });
+  }
+
+  // Calc
+  var cb = document.getElementById('calc-run-btn'); if (cb) cb.addEventListener('click', runCalc);
+  var cd = document.getElementById('calc-days');
+  if (cd) { cd.addEventListener('input', updateCalcHint); cd.addEventListener('keydown', function(e){ if(e.key==='Enter') runCalc(); }); }
+  var cs = document.getElementById('calc-batch-select'); if (cs) cs.addEventListener('change', updateCalcHint);
+
+  // Online resume
+  window.addEventListener('online', function(){ if (_ctx) fetchData(_ctx); });
+});
+</script>
+</body>
+</html>

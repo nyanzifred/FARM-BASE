@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmBase — Set Up Your Farm</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#2d7a1f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --page-bg: #eef3eb;
+      --card-bg: #ffffff;
+      --green: #2d7a1f;
+      --green-dark: #1a4a0f;
+      --green-light: #eef6eb;
+      --gold: #c8a84b;
+      --gold-dark: #9a7a20;
+      --red: #ef4444;
+      --text-1: #111827;
+      --text-2: #6b7280;
+      --text-3: #9ca3af;
+      --border: #f0f0f0;
+      --shadow: 0 1px 3px rgba(17,24,39,0.04), 0 1px 2px rgba(17,24,39,0.03);
+      --shadow-md: 0 4px 12px rgba(17,24,39,0.06);
+      --shadow-lg: 0 12px 32px rgba(17,24,39,0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--page-bg); color: var(--text-1); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+    header {
+      background: var(--card-bg);
+      color: var(--text-1);
+      padding: 0 24px;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; }
+    .logo span { color: var(--green); }
+    .logo-mark { width: 36px; height: 36px; background: linear-gradient(135deg, var(--green), var(--green-dark)); border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: white; }
+    .user-chip { font-size: 0.78rem; color: var(--text-2); display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--page-bg); border-radius: 999px; border: 1px solid var(--border); }
+    .user-chip i { color: var(--green); }
+
+    main { max-width: 600px; margin: 0 auto; padding: 32px 20px 80px; }
+
+    /* PROGRESS */
+    .progress-header { margin-bottom: 28px; }
+    .step-track { display: flex; align-items: center; gap: 0; margin-bottom: 18px; }
+    .step-dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border); background: var(--card-bg); display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; color: var(--text-3); flex-shrink: 0; position: relative; z-index: 1; transition: all 0.3s; }
+    .step-dot.active { border-color: var(--green); background: var(--green); color: white; box-shadow: 0 0 0 6px rgba(45,122,31,0.10); }
+    .step-dot.done { border-color: var(--green); background: var(--green); color: white; }
+    .step-line { flex: 1; height: 2px; background: var(--border); transition: background 0.3s; }
+    .step-line.done { background: var(--green); }
+    .step-labels { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+    .step-lbl { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); transition: color 0.3s; }
+    .step-lbl.active { color: var(--green); }
+
+    /* STEP CARD */
+    .step-card { background: var(--card-bg); border-radius: 20px; padding: 30px 26px; box-shadow: var(--shadow); border: 1px solid var(--border); display: none; }
+    .step-card.active { display: block; animation: fadeSlide 0.32s ease; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+    .step-card h2 { font-family: 'Playfair Display', serif; font-size: 1.7rem; margin-bottom: 6px; color: var(--text-1); }
+    .step-card h2 span { color: var(--green); }
+    .step-desc { font-size: 0.88rem; color: var(--text-2); margin-bottom: 26px; line-height: 1.6; }
+
+    .field-group { margin-bottom: 16px; }
+    .field-label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-2); margin-bottom: 6px; }
+    .field-label .req { color: var(--red); }
+    .field-input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.93rem; color: var(--text-1); background: var(--page-bg); outline: none; transition: all 0.15s; -webkit-appearance: none; }
+    .field-input:focus { border-color: var(--green); background: var(--card-bg); box-shadow: 0 0 0 3px rgba(45,122,31,0.10); }
+    textarea.field-input { resize: vertical; min-height: 80px; }
+    .field-input[readonly] { background: #f7f9f7; color: var(--text-2); cursor: default; border-color: var(--border); opacity: 1; }
+    .field-input[readonly]:focus { box-shadow: none; border-color: var(--border); background: #f7f9f7; }
+    .readonly-hint { font-size: 0.73rem; color: var(--text-3); margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+    .readonly-hint i { color: var(--green); font-size: 0.65rem; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .hint { font-size: 0.76rem; color: var(--text-3); margin-top: 6px; line-height: 1.5; }
+    .hint a { color: var(--green); }
+
+    /* DYNAMIC LIST (batches / ratios) */
+    .list-items { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .list-item { background: var(--page-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+    .list-item .item-info { flex: 1; min-width: 0; }
+    .list-item .item-name { font-size: 0.88rem; font-weight: 700; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-item .item-meta { font-size: 0.74rem; color: var(--text-2); margin-top: 2px; }
+    .item-del { width: 30px; height: 30px; border-radius: 8px; background: #fef2f2; color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0; transition: background 0.2s; cursor: pointer; }
+    .item-del:hover { background: #fecaca; }
+    .empty-hint { text-align: center; padding: 22px; color: var(--text-3); font-size: 0.84rem; background: var(--page-bg); border: 1px dashed var(--border); border-radius: 12px; }
+
+    /* RATIO / ADD FORM */
+    .add-form-card { background: var(--green-light); border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1px solid rgba(45,122,31,0.15); }
+    .add-form-card .add-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .ratio-add-btn { width: 100%; padding: 12px; background: var(--green); color: white; border: none; border-radius: 10px; font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; }
+    .ratio-add-btn:hover { background: var(--green-dark); }
+    .ratio-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+    .ratio-badge { min-width: 46px; height: 34px; padding: 0 10px; background: var(--green-light); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; color: var(--green); }
+
+    /* NAV BUTTONS */
+    .step-nav { display: flex; gap: 12px; margin-top: 26px; }
+    .btn-back { flex: 1; padding: 13px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; font-family: inherit; font-size: 0.92rem; font-weight: 600; color: var(--text-2); cursor: pointer; transition: all 0.15s; }
+    .btn-back:hover { border-color: var(--green); color: var(--green); }
+    .btn-next { flex: 2; padding: 13px; background: linear-gradient(135deg, var(--green), var(--green-dark)); color: white; border: none; border-radius: 12px; font-family: inherit; font-size: 0.94rem; font-weight: 700; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: var(--shadow-md); }
+    .btn-next:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    .btn-next:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-finish { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); }
+
+    .err-msg { font-size: 0.82rem; color: var(--red); margin-top: 8px; display: none; padding: 8px 12px; background: #fef2f2; border-radius: 8px; border: 1px solid #fecaca; }
+    .err-msg.show { display: block; }
+
+    @media (max-width: 420px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark"><i class="fas fa-egg"></i></div>
+    <span style="color:var(--text-1)">Farm</span><span>Base</span>
+  </div>
+  <div class="user-chip"><i class="fas fa-user-circle"></i><span id="user-name-chip">Loading…</span></div>
+</header>
+
+<main>
+  <!-- PROGRESS TRACKER -->
+  <div class="progress-header">
+    <div class="step-track">
+      <div class="step-dot active" id="dot-1">1</div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step-dot" id="dot-2">2</div>
+      <div class="step-line" id="line-2"></div>
+      <div class="step-dot" id="dot-3">3</div>
+    </div>
+    <div class="step-labels">
+      <span class="step-lbl active" id="lbl-1">Profile</span>
+      <span class="step-lbl" id="lbl-2">Batches</span>
+      <span class="step-lbl" id="lbl-3">Feed</span>
+    </div>
+  </div>
+
+  <!-- STEP 1: Farm Identity -->
+  <div class="step-card active" id="step-1">
+    <h2>Your Farm <span>Profile</span></h2>
+    <p class="step-desc">Your farm details are pulled from your account. Just choose your farm type to continue.</p>
+
+    <div class="field-group">
+      <label class="field-label">Farm Name</label>
+      <input type="text" id="farm-name" class="field-input" readonly>
+      <p class="readonly-hint"><i class="fas fa-lock"></i> From your account — change in Settings</p>
+    </div>
+    <div class="two-col">
+      <div class="field-group">
+        <label class="field-label">Location</label>
+        <input type="text" id="farm-location" class="field-input" readonly>
+        <p class="readonly-hint"><i class="fas fa-lock"></i> From your account</p>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Currency</label>
+        <input type="text" id="farm-currency" class="field-input" readonly>
+        <p class="readonly-hint"><i class="fas fa-lock"></i> From your account</p>
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Farm Type <span class="req">*</span></label>
+      <select id="farm-type" class="field-input" required>
+        <option value="layer">Layer farm</option>
+        <option value="broiler">Broiler farm</option>
+        <option value="duck">Duck farm</option>
+        <option value="mixed" selected>Mixed poultry</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+
+    <div class="err-msg" id="err-1">Please fill in all fields.</div>
+    <div class="step-nav">
+      <button class="btn-next" onclick="goNext(1)">Continue <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Batches -->
+  <div class="step-card" id="step-2">
+    <h2>Livestock <span>Batches</span></h2>
+    <p class="step-desc">Add your current poultry batches. Each batch has a name, daily feed intake, and quantity of animals.</p>
+
+    <div class="list-items" id="batches-list"></div>
+    <div class="add-form-card">
+      <p class="add-title"><i class="fas fa-plus-circle"></i> Add Batch</p>
+      <div class="field-group" style="margin-bottom:10px">
+        <label class="field-label">Batch Name / No. <span class="req">*</span></label>
+        <input type="text" id="batch-name" class="field-input" placeholder="e.g. Batch A-2024" required>
+      </div>
+      <div class="two-col">
+        <div class="field-group">
+          <label class="field-label">Daily Feed (kg) <span class="req">*</span></label>
+          <input type="number" id="batch-daily" class="field-input" placeholder="0.0" min="0" step="0.1" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Qty (Animals) <span class="req">*</span></label>
+          <input type="number" id="batch-qty" class="field-input" placeholder="0" min="0" required>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="field-group">
+          <label class="field-label">Date In <span class="req">*</span></label>
+          <input type="date" id="batch-date" class="field-input" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Bird Type <span class="req">*</span></label>
+          <select id="batch-breed" class="field-input" required>
+            <option value="" disabled selected>Select bird type…</option>
+            <!-- Options seeded from DEFAULT_BIRD_TYPES on load; users can add more later in Settings. -->
+          </select>
+        </div>
+      </div>
+      <button class="ratio-add-btn" onclick="addBatch()"><i class="fas fa-plus"></i> Add Batch</button>
+    </div>
+
+    <div class="err-msg" id="err-2"></div>
+    <div class="step-nav">
+      <button class="btn-back" onclick="goBack(2)"><i class="fas fa-arrow-left"></i> Back</button>
+      <button class="btn-next" onclick="goNext(2)">Continue <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Feed Ratios -->
+  <div class="step-card" id="step-3">
+    <h2>Feed Mixing <span>Ratios</span></h2>
+    <p class="step-desc">Configure your feed mixing ratios. The calculator uses these to work out ingredient quantities and total feed costs.</p>
+
+    <div class="list-items" id="ratios-list"></div>
+    <div class="add-form-card">
+      <p class="add-title"><i class="fas fa-plus-circle"></i> Add Ingredient</p>
+      <div class="field-group" style="margin-bottom:10px">
+        <label class="field-label">Ingredient Name <span class="req">*</span></label>
+        <input type="text" id="ratio-name" class="field-input" placeholder="e.g. Maize" required>
+      </div>
+      <div class="two-col">
+        <div class="field-group">
+          <label class="field-label">Ratio (parts) <span class="req">*</span></label>
+          <input type="number" id="ratio-parts" class="field-input" placeholder="60" min="0" step="0.1" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Cost per kg <span class="req">*</span></label>
+          <input type="number" id="ratio-cost" class="field-input" placeholder="1200" min="0" required>
+        </div>
+      </div>
+      <button class="ratio-add-btn" onclick="addRatio()"><i class="fas fa-plus"></i> Add Ingredient</button>
+    </div>
+
+    <p class="hint">You can skip this and set it up later from Settings. The calculator needs at least one ingredient with a ratio.</p>
+
+    <div class="err-msg" id="err-3"></div>
+    <div class="step-nav">
+      <button class="btn-back" onclick="goBack(3)"><i class="fas fa-arrow-left"></i> Back</button>
+      <button id="launch-btn" class="btn-next btn-finish" onclick="finish()"><i class="fas fa-check"></i> Launch My Farm!</button>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+  // ── Only import requireAuth — it has existed in every version of firebase.js.
+  //    Everything else (farm creation, caching) is implemented inline below so
+  //    onboarding never breaks if the deployed firebase.js is out of date.
+  import { requireAuth } from './firebase.js';
+
+  // ── Firebase SDK (same CDN version firebase.js uses) ──────────────────
+  import { getApps, getApp, initializeApp }
+    from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+  import { getFirestore, doc, setDoc, getDoc, serverTimestamp }
+    from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+  // Reuse the Firebase app that firebase.js already initialised so we don't
+  // get "duplicate app" errors.
+  const _FIREBASE_CONFIG = {
+    apiKey: "AIzaSyD6AqAbeTDZsAmdr_AzrF2YfeceHOHc37c",
+    authDomain: "farmbase-fb5c7.firebaseapp.com",
+    projectId: "farmbase-fb5c7",
+    storageBucket: "farmbase-fb5c7.firebasestorage.app",
+    messagingSenderId: "1023735344030",
+    appId: "1:1023735344030:web:1a1338e8b796d4d4ac848f"
+  };
+  const _fbApp = getApps().length ? getApp() : initializeApp(_FIREBASE_CONFIG);
+  const _db    = getFirestore(_fbApp);
+
+  // ── Bird type seed ─────────────────────────────────────────────────────
+  const DEFAULT_BIRD_TYPES = [
+    { id: 'layer',   name: 'Layer',   icon: 'fa-egg' },
+    { id: 'broiler', name: 'Broiler', icon: 'fa-drumstick-bite' },
+    { id: 'duck',    name: 'Duck',    icon: 'fa-feather' }
+  ];
+
+  // ── Inline farm creator (no dependency on firebase.js version) ─────────
+  async function _createFarm(ownerEmail, data) {
+    const farmId = 'f_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    await setDoc(doc(_db, 'farms', farmId), {
+      id: farmId,
+      name:     data.name     || 'My Farm',
+      ownerEmail,
+      location: data.location || '',
+      currency: (data.currency || 'UGX').toUpperCase(),
+      type:     data.type     || 'mixed',
+      logoUrl: '', logoPath: '',
+      sections:         data.sections         || [],
+      batches:          data.batches          || [],
+      ratios:           data.ratios           || [],
+      birdTypes:        Array.isArray(data.birdTypes) && data.birdTypes.length
+                          ? data.birdTypes
+                          : DEFAULT_BIRD_TYPES.map(t => ({ ...t })),
+      batchIngredients: data.batchIngredients || {},
+      members: [{ email: ownerEmail, role: 'owner' }],
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+
+    // Update owner's farmIds + activeFarmId
+    const uSnap = await getDoc(doc(_db, 'users', ownerEmail));
+    const u = uSnap.exists() ? uSnap.data() : {};
+    const farmIds    = [...new Set([...(u.farmIds || []), farmId])];
+    const activeFarmId = u.activeFarmId || farmId;
+    await setDoc(doc(_db, 'users', ownerEmail), { farmIds, activeFarmId }, { merge: true });
+
+    // Clear any stale cache entry
+    try { sessionStorage.removeItem('fb_farm_' + farmId); } catch(e) {}
+    try { sessionStorage.removeItem('fb_farms_' + ownerEmail); } catch(e) {}
+    return farmId;
+  }
+
+  // ── Populate the bird-type select in step 2 ───────────────────────────
+  function seedBatchBreedOptions() {
+    const sel = document.getElementById('batch-breed');
+    if (!sel) return;
+    sel.innerHTML = '<option value="" disabled selected>Select bird type…</option>' +
+      DEFAULT_BIRD_TYPES.map(t =>
+        `<option value="${t.name.replace(/"/g,'&quot;')}">${t.name}</option>`
+      ).join('');
+  }
+
+  let _user, _profile;
+
+  requireAuth(({ user, profile }) => {
+    _user = user; _profile = profile;
+
+    const chip = document.getElementById('user-name-chip');
+    if (chip) chip.textContent = profile.name || user.email;
+
+    // Pre-fill readonly fields from profile
+    document.getElementById('farm-name').value     = profile.farmName || '';
+    document.getElementById('farm-currency').value = profile.currency || 'UGX';
+    document.getElementById('farm-location').value = profile.location || '';
+
+    document.getElementById('batch-date').value = new Date().toISOString().split('T')[0];
+    seedBatchBreedOptions();
+    updateProgress(1);
+  });
+
+  var currentStep = 1;
+  var TOTAL = 3;
+  var farmData = { batches: [], ratios: [] };
+
+  // ── Step navigation ────────────────────────────────────────────────
+  function updateProgress(step) {
+    for (var i = 1; i <= TOTAL; i++) {
+      var dot = document.getElementById('dot-' + i);
+      var lbl = document.getElementById('lbl-' + i);
+      dot.className = 'step-dot' + (i < step ? ' done' : i === step ? ' active' : '');
+      dot.innerHTML = i < step ? '<i class="fas fa-check" style="font-size:0.7rem"></i>' : i;
+      lbl.className = 'step-lbl' + (i === step ? ' active' : '');
+      if (i < TOTAL) {
+        var line = document.getElementById('line-' + i);
+        line.className = 'step-line' + (i < step ? ' done' : '');
+      }
+    }
+  }
+  window.updateProgress = updateProgress;
+
+  function showStep(n) {
+    document.querySelectorAll('.step-card').forEach(c => c.classList.remove('active'));
+    var card = document.getElementById('step-' + n);
+    if (card) card.classList.add('active');
+    updateProgress(n);
+    currentStep = n;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  window.showStep = showStep;
+
+  function goNext(from) {
+    clearErr(from);
+    // Step 1: farm name/location/currency come from profile (readonly) — always
+    // present. Only farm type needs checking, and the <select> always has a
+    // default (mixed) so we never block here.
+    if (from < TOTAL) showStep(from + 1);
+  }
+  window.goNext = goNext;
+
+  function goBack(from) { if (from > 1) showStep(from - 1); }
+  window.goBack = goBack;
+
+  function showErr(n, msg) {
+    var el = document.getElementById('err-' + n);
+    if (el) { el.textContent = msg; el.classList.add('show'); }
+  }
+  function clearErr(n) {
+    var el = document.getElementById('err-' + n);
+    if (el) el.classList.remove('show');
+  }
+
+  // ── Batches ────────────────────────────────────────────────────────
+  function addBatch() {
+    var name  = document.getElementById('batch-name').value.trim();
+    var daily = document.getElementById('batch-daily').value.trim();
+    var qty   = document.getElementById('batch-qty').value.trim();
+    var date  = document.getElementById('batch-date').value;
+    var breed = document.getElementById('batch-breed').value.trim();
+    if (!name || !daily || !qty || !date || !breed) {
+      showErr(2, 'All batch fields are required.'); return;
+    }
+    farmData.batches.push({
+      id: 'b_' + Date.now(), name,
+      daily: parseFloat(daily), qty: parseInt(qty), date, breed
+    });
+    ['batch-name','batch-daily','batch-qty','batch-breed'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('batch-date').value = new Date().toISOString().split('T')[0];
+    renderBatches(); clearErr(2);
+  }
+  window.addBatch = addBatch;
+
+  function removeBatch(id) {
+    farmData.batches = farmData.batches.filter(b => b.id !== id);
+    renderBatches();
+  }
+  window.removeBatch = removeBatch;
+
+  function renderBatches() {
+    var list = document.getElementById('batches-list');
+    if (!farmData.batches.length) {
+      list.innerHTML = '<div class="empty-hint"><i class="fas fa-layer-group" style="font-size:1.4rem;display:block;margin-bottom:6px;color:var(--text-3)"></i>No batches yet.</div>';
+      return;
+    }
+    list.innerHTML = farmData.batches.map(b =>
+      `<div class="list-item"><div class="item-info"><div class="item-name">${b.name}${b.breed?' · '+b.breed:''}</div><div class="item-meta">${b.qty} animals · ${b.daily} kg/day · In: ${b.date}</div></div><button class="item-del" onclick="removeBatch('${b.id}')"><i class="fas fa-times"></i></button></div>`
+    ).join('');
+  }
+
+  // ── Feed Ratios ────────────────────────────────────────────────────
+  function addRatio() {
+    var name  = document.getElementById('ratio-name').value.trim();
+    var parts = document.getElementById('ratio-parts').value.trim();
+    var cost  = document.getElementById('ratio-cost').value.trim();
+    if (!name || !parts || !cost || parseFloat(parts) <= 0) {
+      showErr(3, 'All ingredient fields are required and ratio must be > 0.'); return;
+    }
+    farmData.ratios.push({
+      id: 'r_' + Date.now(), name,
+      parts: parseFloat(parts), cost: parseFloat(cost)
+    });
+    ['ratio-name','ratio-parts','ratio-cost'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    renderRatios(); clearErr(3);
+  }
+  window.addRatio = addRatio;
+
+  function removeRatio(id) {
+    farmData.ratios = farmData.ratios.filter(r => r.id !== id);
+    renderRatios();
+  }
+  window.removeRatio = removeRatio;
+
+  function renderRatios() {
+    var list  = document.getElementById('ratios-list');
+    var total = farmData.ratios.reduce((s,r) => s + r.parts, 0);
+    var curr  = document.getElementById('farm-currency').value.trim() || (_profile && _profile.currency) || 'UGX';
+    if (!farmData.ratios.length) {
+      list.innerHTML = '<div class="empty-hint"><i class="fas fa-weight" style="font-size:1.4rem;display:block;margin-bottom:6px;color:var(--text-3)"></i>No ingredients yet.</div>';
+      return;
+    }
+    list.innerHTML = farmData.ratios.map(r => {
+      var pct = total > 0 ? ((r.parts/total)*100).toFixed(1) : '0.0';
+      return `<div class="ratio-item"><div class="ratio-badge">${r.parts}</div><div class="item-info"><div class="item-name">${r.name} <span style="font-weight:400;color:var(--text-3);font-size:0.78rem">(${pct}%)</span></div><div class="item-meta">${r.cost > 0 ? curr + ' ' + r.cost.toLocaleString() + '/kg' : 'No cost'}</div></div><button class="item-del" onclick="removeRatio('${r.id}')"><i class="fas fa-times"></i></button></div>`;
+    }).join('');
+  }
+
+  // ── Finish — save farm to Firestore ───────────────────────────────
+  async function finish() {
+    clearErr(3);
+    // Read locked fields from profile (they were pre-filled readonly from there).
+    const farmName = (_profile && _profile.farmName) || document.getElementById('farm-name').value.trim();
+    const currency = ((_profile && _profile.currency) || document.getElementById('farm-currency').value.trim() || 'UGX').toUpperCase();
+    const location = (_profile && _profile.location)  || document.getElementById('farm-location').value.trim();
+    const farmType = document.getElementById('farm-type').value || 'mixed';
+    if (!farmName || !location || !currency) {
+      showStep(1); showErr(1, 'Profile data is missing. Please sign out and sign back in.'); return;
+    }
+
+    const btn = document.getElementById('launch-btn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…'; }
+
+    try {
+      const email = _user ? _user.email : (_profile ? _profile.email : '');
+      const farmId = await _createFarm(email, {
+        name: farmName, currency, location,
+        type: farmType,
+        batches: farmData.batches,
+        ratios:  farmData.ratios,
+        birdTypes: DEFAULT_BIRD_TYPES.map(t => ({ ...t })),
+        batchIngredients: {},
+        sections: []
+      });
+      if (btn) { btn.innerHTML = '<i class="fas fa-check"></i> Saved!'; }
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 500);
+    } catch(err) {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> Launch My Farm!'; }
+      showErr(3, 'Error saving farm: ' + (err.message || err));
+    }
+  }
+  window.finish = finish;
+
+  renderBatches();
+  renderRatios();
+</script>
+</body>
+</html>

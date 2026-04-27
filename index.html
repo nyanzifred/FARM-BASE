@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmBase — Farm Management Platform</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#2d7a1f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      /* alverix tokens */
+      --page-bg: #eef3eb;
+      --card-bg: #ffffff;
+      --green: #2d7a1f;
+      --green-dark: #1a4a0f;
+      --green-light: #eef6eb;
+      --gold: #c8a84b;
+      --gold-dark: #9a7a20;
+      --blue: #4f6ef7;
+      --purple: #8b5cf6;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --text-1: #111827;
+      --text-2: #6b7280;
+      --text-3: #9ca3af;
+      --border: #f0f0f0;
+      --shadow: 0 1px 3px rgba(17,24,39,0.04), 0 1px 2px rgba(17,24,39,0.03);
+      --shadow-md: 0 4px 12px rgba(17,24,39,0.06);
+      --shadow-lg: 0 12px 32px rgba(17,24,39,0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { font-family: 'DM Sans', sans-serif; background: var(--page-bg); color: var(--text-1); min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column; position: relative;
+      background:
+        radial-gradient(ellipse at 18% 20%, rgba(45,122,31,0.10) 0%, transparent 55%),
+        radial-gradient(ellipse at 82% 80%, rgba(200,168,75,0.10) 0%, transparent 50%),
+        var(--page-bg);
+    }
+
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 28px; position: relative; z-index: 10; max-width: 1180px; margin: 0 auto; width: 100%; }
+    .nav-logo { display: flex; align-items: center; gap: 10px; }
+    .logo-mark { width: 38px; height: 38px; background: linear-gradient(135deg, var(--green), var(--green-dark)); border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: white; box-shadow: var(--shadow-md); }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 1.25rem; letter-spacing: 0.01em; color: var(--text-1); font-weight: 700; }
+    .logo-text span { color: var(--green); }
+    .nav-cta { display: flex; gap: 8px; align-items: center; }
+    .btn-ghost { padding: 9px 18px; border: 1px solid var(--border); border-radius: 10px; color: var(--text-2); font-size: 0.85rem; font-weight: 600; background: var(--card-bg); transition: all 0.15s; }
+    .btn-ghost:hover { border-color: var(--green); color: var(--green); }
+    .btn-gold { padding: 9px 22px; background: linear-gradient(135deg, var(--green), var(--green-dark)); border: none; border-radius: 10px; color: white; font-size: 0.85rem; font-weight: 700; transition: all 0.15s; box-shadow: var(--shadow-md); }
+    .btn-gold:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+
+    .hero-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px 80px; text-align: center; position: relative; z-index: 10; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--green-light); border: 1px solid rgba(45,122,31,0.18); border-radius: 30px; padding: 6px 16px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 24px; }
+    .hero-badge i { font-size: 0.7rem; }
+    h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 7vw, 5rem); font-weight: 900; line-height: 1.05; margin-bottom: 22px; max-width: 760px; color: var(--text-1); }
+    h1 em { color: var(--green); font-style: italic; }
+    .hero-desc { font-size: 1.05rem; color: var(--text-2); max-width: 540px; line-height: 1.7; margin-bottom: 38px; font-weight: 400; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 56px; }
+    .btn-primary { padding: 15px 32px; background: linear-gradient(135deg, var(--green), var(--green-dark)); border: none; border-radius: 12px; color: white; font-size: 1rem; font-weight: 700; transition: all 0.2s; box-shadow: var(--shadow-md); display: flex; align-items: center; gap: 10px; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .btn-secondary { padding: 15px 32px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; color: var(--text-1); font-size: 1rem; font-weight: 600; transition: all 0.2s; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; }
+    .btn-secondary:hover { border-color: var(--green); color: var(--green); }
+
+    .hero-stats { display: flex; gap: 36px; flex-wrap: wrap; justify-content: center; }
+    .stat { text-align: center; }
+    .stat .num { font-family: 'Playfair Display', serif; font-size: 1.85rem; font-weight: 900; color: var(--green); }
+    .stat .lbl { font-size: 0.72rem; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; font-weight: 600; }
+
+    /* ── FEATURES ── */
+    .features { background: var(--card-bg); color: var(--text-1); padding: 80px 24px; border-top: 1px solid var(--border); }
+    .features-inner { max-width: 1180px; margin: 0 auto; }
+    .section-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--green); margin-bottom: 10px; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; margin-bottom: 16px; line-height: 1.1; color: var(--text-1); }
+    .section-title span { color: var(--green); }
+    .section-desc { font-size: 1rem; color: var(--text-2); max-width: 540px; line-height: 1.7; margin-bottom: 56px; }
+    .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .feat-card { background: var(--card-bg); border-radius: 18px; padding: 26px; border: 1px solid var(--border); box-shadow: var(--shadow); transition: transform 0.2s, box-shadow 0.2s; }
+    .feat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .feat-icon { width: 48px; height: 48px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; color: white; margin-bottom: 16px; }
+    .feat-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; color: var(--text-1); }
+    .feat-card p { font-size: 0.86rem; color: var(--text-2); line-height: 1.6; }
+
+    /* ── HOW IT WORKS ── */
+    .how { background: var(--page-bg); padding: 80px 24px; color: var(--text-1); }
+    .how-inner { max-width: 920px; margin: 0 auto; text-align: center; }
+    .how-inner .section-title { margin: 0 auto 16px; }
+    .how-inner .section-desc { margin: 0 auto 56px; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; text-align: left; }
+    .step { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
+    .step-num { width: 40px; height: 40px; background: var(--green-light); border-radius: 11px; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--green); margin-bottom: 14px; }
+    .step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; color: var(--text-1); }
+    .step p { font-size: 0.84rem; color: var(--text-2); line-height: 1.6; }
+
+    /* ── AUTH MODAL ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(17,24,39,0.55); backdrop-filter: blur(8px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--card-bg); border-radius: 22px; width: 100%; max-width: 440px; padding: 32px 30px; color: var(--text-1); position: relative; animation: modalIn 0.3s ease; box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
+    @keyframes modalIn { from { opacity:0; transform: scale(0.96) translateY(10px); } to { opacity:1; transform: none; } }
+    .modal-close { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%; background: var(--green-light); color: var(--green); font-size: 0.9rem; display: flex; align-items: center; justify-content: center; }
+    .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.55rem; margin-bottom: 6px; color: var(--text-1); }
+    .modal p.sub { font-size: 0.86rem; color: var(--text-2); margin-bottom: 24px; }
+    .tab-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--page-bg); border-radius: 12px; padding: 4px; margin-bottom: 22px; }
+    .tab-switch button { padding: 10px; border: none; border-radius: 9px; font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; background: transparent; color: var(--text-2); transition: all 0.2s; }
+    .tab-switch button.active { background: var(--card-bg); color: var(--green); box-shadow: var(--shadow); }
+    .auth-form { display: flex; flex-direction: column; gap: 13px; }
+    .auth-field label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-2); margin-bottom: 6px; }
+    .auth-field input, .auth-field select { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.92rem; color: var(--text-1); background: var(--page-bg); outline: none; transition: all 0.15s; }
+    .auth-field input:focus, .auth-field select:focus { border-color: var(--green); background: var(--card-bg); box-shadow: 0 0 0 3px rgba(45,122,31,0.10); }
+    .auth-btn { width: 100%; padding: 13px; background: linear-gradient(135deg, var(--green), var(--green-dark)); color: white; border: none; border-radius: 12px; font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: var(--shadow-md); }
+    .auth-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    .auth-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .form-msg { padding: 10px 14px; border-radius: 9px; font-size: 0.82rem; font-weight: 500; display: none; }
+    .form-msg.error { display: block; background: #fef2f2; color: var(--red); border: 1px solid #fecaca; }
+    .form-msg.success { display: block; background: var(--green-light); color: var(--green); border: 1px solid rgba(45,122,31,0.25); }
+
+    footer { background: var(--card-bg); border-top: 1px solid var(--border); color: var(--text-3); text-align: center; padding: 22px; font-size: 0.78rem; }
+    footer span { color: var(--green); font-weight: 700; }
+
+    @media (max-width: 480px) {
+      nav { padding: 16px 18px; }
+      .btn-ghost { padding: 8px 14px; }
+      .btn-gold { padding: 8px 16px; }
+      .hero-body { padding: 28px 18px 56px; }
+      .hero-actions { flex-direction: column; width: 100%; max-width: 320px; }
+      .hero-actions button { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <section class="hero">
+    <nav>
+      <div class="nav-logo">
+        <div class="logo-mark"><i class="fas fa-egg"></i></div>
+        <div class="logo-text">Farm<span>Base</span></div>
+      </div>
+      <div class="nav-cta">
+        <button class="btn-ghost" onclick="openAuth('signin')">Sign In</button>
+        <button class="btn-gold" onclick="openAuth('signup')">Get Started Free</button>
+      </div>
+    </nav>
+    <div class="hero-body">
+      <div class="hero-badge"><i class="fas fa-egg"></i> Multi-Farm Management</div>
+      <h1>Run your farm<br>with <em>clarity</em> &amp; data</h1>
+      <p class="hero-desc">FarmBase gives you a beautiful dashboard for your farm — track eggs, sales, feed ratios, batches, sub-users and more. Powered by Firebase for instant, reliable, real-time data.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="openAuth('signup')"><i class="fas fa-rocket"></i> Create Your Farm Free</button>
+        <button class="btn-secondary" onclick="openAuth('signin')"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="num">100%</div><div class="lbl">Your Data</div></div>
+        <div class="stat"><div class="num">PWA</div><div class="lbl">Works Offline</div></div>
+        <div class="stat"><div class="num">Firebase</div><div class="lbl">Real-time Backend</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <div class="features-inner">
+      <p class="section-label">Everything You Need</p>
+      <h2 class="section-title">Built for real<br><span>farm operations</span></h2>
+      <p class="section-desc">From egg collection to feed cost calculations — FarmBase puts every tool in one place, synced live to Firebase.</p>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <div class="feat-icon" style="background:linear-gradient(135deg,#2d7a1f,#1a4a0f)"><i class="fas fa-egg"></i></div>
+          <h3>Egg Collection Tracking</h3>
+          <p>Record daily collections by batch with weather notes. Beautiful dashboard shows today's performance.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon" style="background:linear-gradient(135deg,#c8a84b,#9a7a20)"><i class="fas fa-shopping-cart"></i></div>
+          <h3>Sales Management</h3>
+          <p>Log egg and livestock sales with customer details, pricing and auto-calculated totals. All synced live.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon" style="background:linear-gradient(135deg,#4f6ef7,#3b56d9)"><i class="fas fa-tasks"></i></div>
+          <h3>Operations Log</h3>
+          <p>Track purchases, stock movements, and livestock changes across your poultry operations.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d3fb3)"><i class="fas fa-calculator"></i></div>
+          <h3>Feed Cost Calculator</h3>
+          <p>Configure your mixing ratios with ingredient costs. Calculate exact feed costs per batch, per day, per kilogram.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon" style="background:linear-gradient(135deg,#f59e0b,#c97800)"><i class="fas fa-users"></i></div>
+          <h3>Multi-Farm &amp; Sub-Users</h3>
+          <p>Manage multiple farms from one account. Invite staff, assign roles (admin, editor, viewer), and control access per farm.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon" style="background:linear-gradient(135deg,#0891b2,#065f78)"><i class="fas fa-chart-line"></i></div>
+          <h3>Live Dashboard</h3>
+          <p>See today's eggs collected and revenue at a glance. Every page reads directly from Firebase in real-time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how">
+    <div class="how-inner">
+      <p class="section-label">Simple Setup</p>
+      <h2 class="section-title">Up and running<br>in <span>minutes</span></h2>
+      <p class="section-desc">No coding required. Just a free account and 5 minutes of setup — start tracking immediately.</p>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><h3>Create Your Account</h3><p>Sign up with your email, name, phone, and farm details. Instant access — no waiting for approval.</p></div>
+        <div class="step"><div class="step-num">2</div><h3>Set Up Your Farm</h3><p>The 3-step onboarding wizard captures your farm profile, batches, and feed mixing ratios.</p></div>
+        <div class="step"><div class="step-num">3</div><h3>Start Tracking</h3><p>Log egg collections, sales and operations from the dashboard. Everything syncs to Firebase automatically.</p></div>
+        <div class="step"><div class="step-num">4</div><h3>Invite Your Team</h3><p>Add sub-users with role-based access. Manage multiple farms from one owner account.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer><p>&copy; 2026 <span>FarmBase</span> — Multi-Farm Management Platform. Powered by Firebase.</p></footer>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-overlay" id="auth-modal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeAuth()"><i class="fas fa-times"></i></button>
+      <h2 id="auth-title">Welcome Back</h2>
+      <p class="sub" id="auth-sub">Sign in to your FarmBase account</p>
+      <div class="tab-switch">
+        <button id="tab-signin" class="active" onclick="setAuthTab('signin')">Sign In</button>
+        <button id="tab-signup" onclick="setAuthTab('signup')">Sign Up</button>
+      </div>
+      <div class="form-msg" id="auth-msg"></div>
+
+      <!-- SIGN IN -->
+      <div id="signin-form">
+        <div class="auth-form">
+          <div class="auth-field"><label>Email</label><input type="email" id="si-email" placeholder="you@example.com" autocomplete="email"></div>
+          <div class="auth-field"><label>Password</label><input type="password" id="si-pass" placeholder="••••••••" autocomplete="current-password"></div>
+          <button class="auth-btn" id="signin-btn" onclick="doSignIn(this)"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+        </div>
+      </div>
+
+      <!-- SIGN UP -->
+      <div id="signup-form" style="display:none">
+        <div class="auth-form">
+          <div class="auth-field"><label>Full Name <span style="color:var(--red)">*</span></label><input type="text" id="su-name" placeholder="e.g. Isaac Muwonge" required></div>
+          <div class="auth-field"><label>Email <span style="color:var(--red)">*</span></label><input type="email" id="su-email" placeholder="you@example.com" required autocomplete="email"></div>
+          <div class="auth-field"><label>Phone Number <span style="color:var(--red)">*</span></label><input type="tel" id="su-phone" placeholder="e.g. +256 700 123456" required></div>
+          <div class="auth-field"><label>Password (min 6 chars) <span style="color:var(--red)">*</span></label><input type="password" id="su-pass" placeholder="Choose a strong password" required autocomplete="new-password"></div>
+          <div class="auth-field"><label>Farm Name <span style="color:var(--red)">*</span></label><input type="text" id="su-farmname" placeholder="e.g. Greenhill Poultry Farm" required></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="auth-field"><label>Location <span style="color:var(--red)">*</span></label><input type="text" id="su-location" placeholder="e.g. Kampala" required></div>
+            <div class="auth-field"><label>Currency <span style="color:var(--red)">*</span></label><input type="text" id="su-currency" placeholder="UGX" maxlength="5" required></div>
+          </div>
+          <div style="background:var(--green-light);border:1px solid rgba(45,122,31,0.25);border-radius:10px;padding:12px;font-size:0.78rem;color:var(--green-dark);line-height:1.55;">
+            <i class="fas fa-info-circle" style="color:var(--green);margin-right:6px"></i>
+            Instant access — your dashboard launches as soon as you finish onboarding.
+          </div>
+          <button class="auth-btn" id="su-btn" onclick="doSignUp(this)"><i class="fas fa-user-plus"></i> Create Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      fbRegister, fbSignIn, fbSignOut, fbGetProfile,
+      auth, cacheSet
+    } from './firebase.js';
+    import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+    // Register service worker (PWA)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+      });
+    }
+
+    // If already logged in, redirect to dashboard or onboarding.
+    // On profile-load failure send the user to onboarding (a safe re-entry
+    // point) rather than the dashboard, which would render against a missing
+    // farm context and look broken.
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      try {
+        const profile = await fbGetProfile(user.email);
+        if (!profile) { window.location.href = 'onboarding.html'; return; }
+        const hasFarm = Array.isArray(profile.farmIds) && profile.farmIds.length > 0;
+        window.location.href = hasFarm ? 'dashboard.html' : 'onboarding.html';
+      } catch(e) {
+        console.warn('[index] profile load failed, sending to onboarding:', e && e.message);
+        window.location.href = 'onboarding.html';
+      }
+    });
+
+    // ── Modal helpers ────────────────────────────────────────────────
+    function openAuth(tab)  { setAuthTab(tab); document.getElementById('auth-modal').classList.add('open'); }
+    function closeAuth()    { document.getElementById('auth-modal').classList.remove('open'); clearMsg(); }
+    window.openAuth  = openAuth;
+    window.closeAuth = closeAuth;
+
+    document.getElementById('auth-modal').addEventListener('click', e => {
+      if (e.target === document.getElementById('auth-modal')) closeAuth();
+    });
+
+    function setAuthTab(tab) {
+      document.getElementById('signin-form').style.display = tab === 'signin' ? '' : 'none';
+      document.getElementById('signup-form').style.display = tab === 'signup' ? '' : 'none';
+      document.getElementById('tab-signin').classList.toggle('active', tab === 'signin');
+      document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+      document.getElementById('auth-title').textContent = tab === 'signin' ? 'Welcome Back' : 'Create Account';
+      document.getElementById('auth-sub').textContent   = tab === 'signin'
+        ? 'Sign in to your FarmBase account'
+        : 'Register — you\'ll be ready immediately';
+      clearMsg();
+    }
+    window.setAuthTab = setAuthTab;
+
+    function showMsg(msg, type) {
+      const el = document.getElementById('auth-msg');
+      el.textContent = msg; el.className = 'form-msg ' + type;
+    }
+    function clearMsg() {
+      const el = document.getElementById('auth-msg');
+      el.className = 'form-msg'; el.textContent = '';
+    }
+    function setBusy(btn, busy, label) {
+      btn.disabled = busy;
+      btn.innerHTML = busy ? '<i class="fas fa-spinner fa-spin"></i> Please wait…' : label;
+    }
+
+    // ── Sign Up ──────────────────────────────────────────────────────
+    async function doSignUp(btn) {
+      const name     = document.getElementById('su-name').value.trim();
+      const email    = document.getElementById('su-email').value.trim().toLowerCase();
+      const phone    = document.getElementById('su-phone').value.trim();
+      const pass     = document.getElementById('su-pass').value;
+      const farmName = document.getElementById('su-farmname').value.trim();
+      const location = document.getElementById('su-location').value.trim();
+      const currency = (document.getElementById('su-currency').value.trim() || 'UGX').toUpperCase();
+
+      if (!name || !email || !phone || !pass || !farmName || !location) {
+        showMsg('All fields are required.', 'error'); return;
+      }
+      if (pass.length < 6) { showMsg('Password must be at least 6 characters.', 'error'); return; }
+
+      setBusy(btn, true, '<i class="fas fa-user-plus"></i> Create Account');
+      clearMsg();
+      try {
+        await fbRegister({ name, email, password: pass, phone, farmName, location, currency });
+        showMsg('✅ Account created! Setting up your farm…', 'success');
+        btn.innerHTML = '<i class="fas fa-check"></i> Registered!';
+        setTimeout(() => { window.location.href = 'onboarding.html'; }, 1000);
+      } catch(err) {
+        const msg = err.code === 'auth/email-already-in-use'
+          ? 'An account with this email already exists.'
+          : (err.message || 'Sign up failed. Please try again.');
+        showMsg(msg, 'error');
+        setBusy(btn, false, '<i class="fas fa-user-plus"></i> Create Account');
+      }
+    }
+    window.doSignUp = doSignUp;
+
+    // ── Sign In ──────────────────────────────────────────────────────
+    async function doSignIn(btn) {
+      const email = document.getElementById('si-email').value.trim().toLowerCase();
+      const pass  = document.getElementById('si-pass').value;
+      if (!email || !pass) { showMsg('Please enter your email and password.', 'error'); return; }
+
+      setBusy(btn, true, '<i class="fas fa-sign-in-alt"></i> Sign In');
+      clearMsg();
+      try {
+        const profile = await fbSignIn(email, pass);
+        cacheSet('profile_' + email, profile);
+        btn.innerHTML = '<i class="fas fa-check"></i> Signed in!';
+        const hasFarm = Array.isArray(profile.farmIds) && profile.farmIds.length > 0;
+        setTimeout(() => {
+          window.location.href = hasFarm ? 'dashboard.html' : 'onboarding.html';
+        }, 350);
+      } catch(err) {
+        const msg = (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found')
+          ? 'Incorrect email or password.'
+          : (err.message || 'Sign in failed.');
+        showMsg(msg, 'error');
+        setBusy(btn, false, '<i class="fas fa-sign-in-alt"></i> Sign In');
+      }
+    }
+    window.doSignIn = doSignIn;
+
+    // Enter key submits the visible form
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || !document.getElementById('auth-modal').classList.contains('open')) return;
+      const signinVisible = document.getElementById('signin-form').style.display !== 'none';
+      const btn = signinVisible
+        ? document.getElementById('signin-btn')
+        : document.getElementById('su-btn');
+      if (btn) (signinVisible ? doSignIn : doSignUp)(btn);
+    });
+  </script>
+
+</body>
+</html>
